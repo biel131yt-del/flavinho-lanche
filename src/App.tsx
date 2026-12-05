@@ -255,18 +255,18 @@ export default function App() {
           <div className="hero-notes"><span><Bike size={17}/> Delivery</span><span><Store size={17}/> Retirada no local</span></div>
         </div>
         <a className="hero-location" href="https://maps.google.com/?q=R.+Maranh%C3%A3o,+2241,+Centro,+Catanduva,+SP" target="_blank" rel="noreferrer"><MapPin size={16}/><span>R. Maranhão, 2241<br/><small>Centro · Catanduva</small></span><ArrowRight size={16}/></a>
-        <div className="hero-bottom"><span>FLAVINHO'S LANCHES · CATANDUVA</span><span>NOITE BOA COMEÇA AQUI <span className="sun-mark">?</span></span></div>
+        <div className="hero-bottom"><span>FLAVINHO'S LANCHES · CATANDUVA</span><span>NOITE BOA COMEÇA AQUI <span className="sun-mark" aria-hidden="true">✦</span></span></div>
       </section>
 
       <section className="intro" id="como-pedir">
-        <div className="intro-label"><span className="spark">?</span> FEITO NA HORA, FEITO PRA VOCÊ</div>
+        <div className="intro-label"><span className="spark" aria-hidden="true" /> FEITO NA HORA, FEITO PRA VOCÊ</div>
         <div className="intro-content"><h2>Uma pausa gostosa<br/>no meio da sua noite.</h2><div className="intro-side"><p>Reúna a família, chame os amigos ou aproveite seu momento. Escolha seus favoritos e peça sem complicação.</p><button className="text-link" onClick={goToMenu}>Ver o cardápio <ArrowRight size={16}/></button></div></div>
         <div className="service-grid"><article><span className="service-icon"><Bike/></span><div><h3>Receba em casa</h3><p>Peça pelo WhatsApp e confirme a taxa para o seu endereço.</p></div></article><article><span className="service-icon"><Store/></span><div><h3>Retire no local</h3><p>Faça seu pedido e venha buscar na nossa casa, no Centro.</p></div></article><article><span className="service-icon"><Clock3/></span><div><h3>À noite, do seu jeito</h3><p>Atendemos de quarta a domingo, das 18h30 à meia-noite.</p></div></article></div>
       </section>
 
       <section className="menu-section" id="cardapio" aria-labelledby="menu-title">
         <div className="menu-heading">
-          <div><div className="intro-label"><span className="spark">?</span> ESCOLHA SEUS FAVORITOS</div><h2 id="menu-title">Cardápio</h2><p>Toque em um lanche para ver os detalhes e personalizar seu pedido.</p></div>
+          <div><div className="intro-label"><span className="spark" aria-hidden="true" /> ESCOLHA SEUS FAVORITOS</div><h2 id="menu-title">Cardápio</h2><p>Toque em um lanche para ver os detalhes e personalizar seu pedido.</p></div>
           <label className="menu-search"><Search size={18}/><span className="sr-only">Buscar no cardápio</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar um lanche" /></label>
         </div>
         <div className="category-scroll" role="group" aria-label="Filtrar cardápio por categoria">
@@ -282,7 +282,7 @@ export default function App() {
         <p className="menu-note">Os adicionais são opcionais. A taxa de entrega é confirmada pelo WhatsApp conforme o endereço.</p>
       </section>
 
-      <section className="order-how" aria-labelledby="order-how-title"><div className="order-how-copy"><div className="intro-label"><span className="spark">?</span> PEDIR É FÁCIL</div><h2 id="order-how-title">Do seu jeito,<br/>sem complicação.</h2></div><ol><li><span>01</span><div><b>Escolha o lanche</b><p>Veja ingredientes e adicione extras se quiser.</p></div></li><li><span>02</span><div><b>Revise o carrinho</b><p>Escolha entrega ou retirada e informe o pagamento.</p></div></li><li><span>03</span><div><b>Confirme pelo WhatsApp</b><p>A loja combina a taxa de entrega e confirma seu pedido.</p></div></li></ol></section>
+      <section className="order-how" aria-labelledby="order-how-title"><div className="order-how-copy"><div className="intro-label"><span className="spark" aria-hidden="true" /> PEDIR É FÁCIL</div><h2 id="order-how-title">Do seu jeito,<br/>sem complicação.</h2></div><ol><li><span>01</span><div><b>Escolha o lanche</b><p>Veja ingredientes e adicione extras se quiser.</p></div></li><li><span>02</span><div><b>Revise o carrinho</b><p>Escolha entrega ou retirada e informe o pagamento.</p></div></li><li><span>03</span><div><b>Confirme pelo WhatsApp</b><p>A loja combina a taxa de entrega e confirma seu pedido.</p></div></li></ol></section>
     </main>
 
     {itemCount > 0 && <button className="mobile-cart" onClick={openCart} style={showAddChoice ? { display: 'none' } : undefined}><ShoppingBag size={19}/><span>Ver carrinho · {itemCount} {itemCount === 1 ? 'item' : 'itens'}</span><strong>{money(total)}</strong></button>}
@@ -321,7 +321,7 @@ export default function App() {
     </aside></div>}
 
     <section className="location-section" id="onde-encontrar" aria-labelledby="location-title">
-      <div className="location-heading"><div><div className="intro-label"><span className="spark">✦</span> VISITE A GENTE</div><h2 id="location-title">Onde nos encontrar</h2><p>Seu lanche também pode ser retirado quentinho no balcão.</p></div><a className="route-button" href="https://www.google.com/maps/dir/?api=1&destination=R.%20Maranh%C3%A3o%2C%202241%2C%20Centro%2C%20Catanduva%2C%20SP%2C%2015800-020" target="_blank" rel="noreferrer"><MapPin size={18}/> Traçar rota <ArrowRight size={17}/></a></div>
+      <div className="location-heading"><div><div className="intro-label"><span className="spark" aria-hidden="true" /> VISITE A GENTE</div><h2 id="location-title">Onde nos encontrar</h2><p>Seu lanche também pode ser retirado quentinho no balcão.</p></div><a className="route-button" href="https://www.google.com/maps/dir/?api=1&destination=R.%20Maranh%C3%A3o%2C%202241%2C%20Centro%2C%20Catanduva%2C%20SP%2C%2015800-020" target="_blank" rel="noreferrer"><MapPin size={18}/> Traçar rota <ArrowRight size={17}/></a></div>
       <div className="location-grid">
         <div className="location-details"><div className="location-address"><MapPin size={20}/><div><strong>Flavinho's Lanches</strong><p>{address}</p></div></div><div className="location-hours"><Clock3 size={20}/><div><strong>Funcionamento</strong><p>Quarta a domingo · 18h30 à meia-noite</p><small>Fechado às segundas e terças</small></div></div><div className="location-services"><span><Bike size={17}/> Delivery</span><span><Store size={17}/> Retirada no local</span></div></div>
         <div className="map-frame"><iframe title="Mapa de localização do Flavinho's Lanches em Catanduva" src="https://maps.google.com/maps?q=R.%20Maranh%C3%A3o%2C%202241%2C%20Centro%2C%20Catanduva%2C%20SP%2C%2015800-020&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen /></div>
@@ -329,7 +329,7 @@ export default function App() {
     </section>
 
     <section className="reviews-section" aria-labelledby="reviews-title">
-      <div className="reviews-heading"><div><div className="intro-label"><span className="spark">✦</span> QUEM JÁ PROVOU, CONTA</div><h2 id="reviews-title">Uma noite mais gostosa.</h2><p>Avaliações publicadas no Google Maps.</p></div><a className="google-rating" href="https://www.google.com/maps/place/Flavinho%27s+Lanches/@-21.148955,-48.978343,698m/data=!3m2!1e3!4b1!4m6!3m5!1s0x94bc1f045a212c03:0x23658c8f72c968aa!8m2!3d-21.148955!4d-48.978343!16s%2Fg%2F11rrw6tjdt" target="_blank" rel="noreferrer"><strong>4,8</strong><span aria-label="5 estrelas">★★★★★</span><small>123 avaliações no Google</small></a></div>
+      <div className="reviews-heading"><div><div className="intro-label"><span className="spark" aria-hidden="true" /> QUEM JÁ PROVOU, CONTA</div><h2 id="reviews-title">Uma noite mais gostosa.</h2><p>Avaliações publicadas no Google Maps.</p></div><a className="google-rating" href="https://www.google.com/maps/place/Flavinho%27s+Lanches/@-21.148955,-48.978343,698m/data=!3m2!1e3!4b1!4m6!3m5!1s0x94bc1f045a212c03:0x23658c8f72c968aa!8m2!3d-21.148955!4d-48.978343!16s%2Fg%2F11rrw6tjdt" target="_blank" rel="noreferrer"><strong>4,8</strong><span aria-label="5 estrelas">★★★★★</span><small>123 avaliações no Google</small></a></div>
       <div className="reviews-window" aria-label="Avaliações dos clientes no Google Maps"><div className="reviews-track">
         <div className="reviews-group">{[
           { name: 'Sterfany Saif', quote: 'Todas as vezes que passava pelo local a noite, eu sentia o cheiro e ficava desejando ir lá provar, até um dia que fui! E não troco por nada os lanches deles por outro.', time: '6 dias atrás' },
