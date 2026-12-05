@@ -84,3 +84,4 @@ export const menuExtras: MenuExtra[] = [
   { id: 'presunto', name: 'Presunto', price: 7 },
   { id: 'selar-queijo', name: 'Selar com queijo', price: 10 },
   { id: 'gelo-limao', name: 'Gelo e limão', price: 2 },
+]
