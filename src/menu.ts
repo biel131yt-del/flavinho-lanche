@@ -67,8 +67,6 @@ export const menuProducts: MenuProduct[] = [
   { id: 'agua-mineral-gas-500', name: 'Água Mineral com Gás 500 ml', category: 'Bebidas', price: 6 },
 ]
 
-]
-
 export const menuExtras: MenuExtra[] = [
   { id: 'bacon', name: 'Bacon', price: 8 },
   { id: 'batata-palha', name: 'Batata palha', price: 3 },
