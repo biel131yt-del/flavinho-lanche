@@ -95,7 +95,7 @@
 .reviews-actions a{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #d7d0bf;border-radius:5px;font-size:11px;font-weight:700}
 .reviews-actions a:hover{border-color:#a38c36;background:#fffdf7}
 @keyframes reviews-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-.site-footer{padding:45px clamp(22px,8vw,120px) 18px;background:#0b0b09;border-top:1px solid var(--line);color:#b5b2a7}
+.site-footer{display:block;padding:45px clamp(22px,8vw,120px) 18px;background:#0b0b09;border-top:1px solid var(--line);color:#b5b2a7}
 .footer-main{display:grid;grid-template-columns:1.3fr .75fr 1fr 1.2fr;gap:28px;padding-bottom:33px}
 .footer-brand p{max-width:240px;font-size:11px;line-height:1.6;color:#979489}
 .footer-social a,.footer-column a{display:inline-flex;align-items:center;gap:7px}
