@@ -276,7 +276,7 @@ export default function App() {
         {filteredProducts.length ? <div className="product-grid">{filteredProducts.map(product => <article className="product-card" key={product.id}>
           <div className="product-card-top"><span className="product-category">{product.tag ?? product.category}</span></div>
           <h3>{product.name}</h3>
-          {product.description ? <p>{product.description}</p> : <p className="product-description-empty">Preparado na hora. Adicione ao pedido e escolha os adicionais.</p>}
+          {product.description ? <p>{product.description}</p> : <p className="product-description-empty">{product.category === "Bebidas" ? "Bebida gelada para acompanhar seu pedido." : "Preparado na hora. Adicione ao pedido e escolha os adicionais."}</p>}
           <div className="product-card-bottom"><strong>{money(product.price)}</strong><button onClick={() => addProductToCart(product)} aria-label={"Adicionar " + product.name + " ao pedido"}>Adicionar ao pedido <Plus size={16}/></button></div>
         </article>)}</div> : <div className="no-results"><SearchX size={25}/><h3>Não encontramos esse lanche</h3><p>Tente outro nome ou escolha uma categoria diferente.</p><button className="text-link" onClick={() => { setSearch(''); setActiveCategory('Todos') }}>Limpar busca</button></div>}
         <p className="menu-note">Os adicionais são opcionais. A taxa de entrega é confirmada pelo WhatsApp conforme o endereço.</p>
