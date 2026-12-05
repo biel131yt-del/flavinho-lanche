@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { ShoppingBag, MapPin, Clock3, Bike, Store, Plus, Minus, Trash2, X, ArrowRight, MessageCircle, Utensils, Search, Check, ChevronLeft, Leaf, CreditCard, Banknote, Smartphone, SearchX } from 'lucide-react'
+import { ShoppingBag, MapPin, Clock3, Bike, Store, Plus, Minus, Trash2, X, ArrowRight, MessageCircle, Utensils, Search, Check, ChevronLeft, ChevronDown, Leaf, CreditCard, Banknote, Smartphone, SearchX } from 'lucide-react'
 import { menuCategories, menuExtras, menuProducts, type MenuProduct } from './menu'
 import { getDeliveryFee } from './delivery'
 
@@ -47,14 +47,18 @@ export default function App() {
   const [selectedExtras, setSelectedExtras] = useState<string[]>([])
   const [removedIngredients, setRemovedIngredients] = useState<string[]>([])
   const [itemNote, setItemNote] = useState('')
-  const [addedConfirmation, setAddedConfirmation] = useState(false)
+  const [cartNotice, setCartNotice] = useState('')
+  const [cartBump, setCartBump] = useState(false)
+  const [editingLineId, setEditingLineId] = useState<string | null>(null)
+  const [showIngredientOptions, setShowIngredientOptions] = useState(false)
+  const [showExtraOptions, setShowExtraOptions] = useState(false)
   const [checkout, setCheckout] = useState<CheckoutData>(blankCheckout)
   const [whatsappOpened, setWhatsappOpened] = useState(false)
 
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0)
   const total = useMemo(() => cart.reduce((sum, item) => sum + (item.price + item.extras.reduce((extraSum, extra) => extraSum + extra.price, 0)) * item.quantity, 0), [cart])
   const deliveryFee = checkout.orderType === 'delivery' ? getDeliveryFee(checkout.neighborhood) : 0
-  const isDialogOpen = cartOpen || selectedProduct !== null || addedConfirmation
+  const isDialogOpen = cartOpen || selectedProduct !== null
 
   const filteredProducts = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-BR')
@@ -95,7 +99,7 @@ export default function App() {
       if (event.key === 'Escape') {
         setCartOpen(false)
         setSelectedProduct(null)
-        setAddedConfirmation(false)
+        setCartNotice('')
         setCheckoutOpen(false)
       }
     }
@@ -110,30 +114,63 @@ export default function App() {
     document.getElementById('cardapio')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  function openProduct(product: MenuProduct) {
+  function openProduct(product: MenuProduct, item?: CartLine) {
+    setEditingLineId(item?.lineId ?? null)
+    setSelectedExtras(item?.extras.map(extra => extra.id) ?? [])
+    setRemovedIngredients(item?.removed ?? [])
+    setItemNote(item?.note ?? '')
+    setShowIngredientOptions(false)
+    setShowExtraOptions(false)
+    setCartOpen(false)
     setSelectedProduct(product)
-    setSelectedExtras([])
-    setRemovedIngredients([])
-    setItemNote('')
+  }
+
+  function notifyCart(message: string) {
+    setCartNotice(message)
+    window.setTimeout(() => setCartNotice(''), 3000)
+  }
+
+  function addProductToCart(product: MenuProduct) {
+    const line: CartLine = {
+      lineId: Date.now().toString() + '-' + Math.random().toString(36).slice(2, 8),
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: 1,
+      extras: [],
+      removed: [],
+      note: '',
+    }
+    setCart(current => [...current, line])
+    setCartBump(true)
+    window.setTimeout(() => setCartBump(false), 650)
+    setWhatsappOpened(false)
+    notifyCart(product.name + ' adicionado ao carrinho.')
+  }
+
+  function editCartItem(item: CartLine) {
+    const product = menuProducts.find(product => product.id === item.productId)
+    if (product) openProduct(product, item)
+  }
+
+  function closeProductDialog() {
+    setSelectedProduct(null)
+    if (editingLineId) {
+      setEditingLineId(null)
+      setCartOpen(true)
+    }
   }
 
   function addSelectedProduct() {
-    if (!selectedProduct) return
+    if (!selectedProduct || !editingLineId) return
     const extras = safeFoodExtras.filter(extra => selectedExtras.includes(extra.id))
-    const line: CartLine = {
-      lineId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      productId: selectedProduct.id,
-      name: selectedProduct.name,
-      price: selectedProduct.price,
-      quantity: 1,
-      extras,
-      removed: removedIngredients,
-      note: itemNote.trim(),
-    }
-    setCart(current => [...current, line])
+    setCart(current => current.map(item => item.lineId === editingLineId
+      ? { ...item, extras, removed: removedIngredients, note: itemNote.trim() }
+      : item))
     setSelectedProduct(null)
-    setAddedConfirmation(true)
-    setWhatsappOpened(false)
+    setEditingLineId(null)
+    setCartOpen(true)
+    notifyCart('Alterações salvas no carrinho.')
   }
 
   function setQuantity(lineId: string, next: number) {
@@ -149,7 +186,7 @@ export default function App() {
   }
 
   function openCart() {
-    setAddedConfirmation(false)
+    setCartNotice('')
     setSelectedProduct(null)
     setCartOpen(true)
     setCheckoutOpen(false)
@@ -183,7 +220,7 @@ export default function App() {
       `Tipo: ${checkout.orderType === 'delivery' ? 'Entrega' : 'Retirada no local'}`,
       addressLines,
       `Pagamento: ${paymentName}${changeLine}`,
-      checkout.allergyNote.trim() ? `\nAlergias/restrições informadas: ${checkout.allergyNote.trim()}\nAtenção: confirmar diretamente com a loja se o preparo · seguro.` : '',
+      checkout.allergyNote.trim() ? `\nAlergias/restrições informadas: ${checkout.allergyNote.trim()}\nAtenção: confirmar diretamente com a loja se o preparo é seguro.` : '',
       `\nItens:\n${itemLines}`,
       `\nSubtotal dos itens: ${money(total)}${deliveryLine}`,
       checkout.orderType === 'delivery' && deliveryFee !== null ? `\nTaxa de entrega: ${money(deliveryFee)}\nTotal previsto: ${money(total + deliveryFee)}` : '',
@@ -198,7 +235,7 @@ export default function App() {
     <header className={`topbar ${scrolled ? 'topbar-visible' : ''}`} aria-hidden={!scrolled}>
       <a className="brand" href="#inicio" tabIndex={scrolled ? 0 : -1} aria-label="Flavinho's Lanches, início"><span className="brand-icon"><Utensils size={19}/></span><span>FLAVINHO'S <b>LANCHES</b></span></a>
       <a className="bar-address" href="https://maps.google.com/?q=R.+Maranh%C3%A3o,+2241,+Catanduva" target="_blank" rel="noreferrer" tabIndex={scrolled ? 0 : -1}><MapPin size={16}/><span>Catanduva, SP</span></a>
-      <button className="cart-trigger" onClick={openCart} tabIndex={scrolled ? 0 : -1} aria-label={`Abrir carrinho, ${itemCount} ${itemCount === 1 ? 'item' : 'itens'}`}><ShoppingBag size={19}/><span>Carrinho</span><b>{itemCount}</b></button>
+      <button className={"cart-trigger " + (cartBump ? "cart-bump" : "")} onClick={openCart} tabIndex={scrolled ? 0 : -1} aria-label={`Abrir carrinho, ${itemCount} ${itemCount === 1 ? 'item' : 'itens'}`}><ShoppingBag size={19}/><span>Carrinho</span><b>{itemCount}</b></button>
     </header>
 
     <main id="inicio">
@@ -220,7 +257,7 @@ export default function App() {
       <section className="intro" id="como-pedir">
         <div className="intro-label"><span className="spark">?</span> FEITO NA HORA, FEITO PRA VOCÊ</div>
         <div className="intro-content"><h2>Uma pausa gostosa<br/>no meio da sua noite.</h2><div className="intro-side"><p>Reúna a família, chame os amigos ou aproveite seu momento. Escolha seus favoritos e peça sem complicação.</p><button className="text-link" onClick={goToMenu}>Ver o cardápio <ArrowRight size={16}/></button></div></div>
-        <div className="service-grid"><article><span className="service-icon"><Bike/></span><div><h3>Receba em casa</h3><p>Peça pelo WhatsApp e confirme a taxa para o seu endereço.</p></div></article><article><span className="service-icon"><Store/></span><div><h3>Retire no local</h3><p>Faça seu pedido e venha buscar na nossa casa, no Centro.</p></div></article><article><span className="service-icon"><Clock3/></span><div><h3>À noite, do seu jeito</h3><p>Atendemos de quarta a domingo, das 18h30 · meia-noite.</p></div></article></div>
+        <div className="service-grid"><article><span className="service-icon"><Bike/></span><div><h3>Receba em casa</h3><p>Peça pelo WhatsApp e confirme a taxa para o seu endereço.</p></div></article><article><span className="service-icon"><Store/></span><div><h3>Retire no local</h3><p>Faça seu pedido e venha buscar na nossa casa, no Centro.</p></div></article><article><span className="service-icon"><Clock3/></span><div><h3>À noite, do seu jeito</h3><p>Atendemos de quarta a domingo, das 18h30 à meia-noite.</p></div></article></div>
       </section>
 
       <section className="menu-section" id="cardapio" aria-labelledby="menu-title">
@@ -236,35 +273,35 @@ export default function App() {
           <div className="product-card-top"><span className="product-category">{product.tag ?? product.category}</span><span className="product-symbol"><Utensils size={17}/></span></div>
           <h3>{product.name}</h3>
           {product.description ? <p>{product.description}</p> : <p className="product-description-empty">Preparado na hora. Adicione ao pedido e escolha os adicionais.</p>}
-          <div className="product-card-bottom"><strong>{money(product.price)}</strong><button onClick={() => openProduct(product)} aria-label={`Personalizar ${product.name}`}>Personalizar <Plus size={16}/></button></div>
+          <div className="product-card-bottom"><strong>{money(product.price)}</strong><button onClick={() => addProductToCart(product)} aria-label={"Adicionar " + product.name + " ao pedido"}>Adicionar ao pedido <Plus size={16}/></button></div>
         </article>)}</div> : <div className="no-results"><SearchX size={25}/><h3>Não encontramos esse lanche</h3><p>Tente outro nome ou escolha uma categoria diferente.</p><button className="text-link" onClick={() => { setSearch(''); setActiveCategory('Todos') }}>Limpar busca</button></div>}
-        <p className="menu-note">Os adicionais são opcionais. A taxa de entrega · confirmada pelo WhatsApp conforme o endereço.</p>
+        <p className="menu-note">Os adicionais são opcionais. A taxa de entrega é confirmada pelo WhatsApp conforme o endereço.</p>
       </section>
 
-      <section className="order-how" aria-labelledby="order-how-title"><div className="order-how-copy"><div className="intro-label"><span className="spark">?</span> PEDIR · FÁCIL</div><h2 id="order-how-title">Do seu jeito,<br/>sem complicação.</h2></div><ol><li><span>01</span><div><b>Escolha o lanche</b><p>Veja ingredientes e adicione extras se quiser.</p></div></li><li><span>02</span><div><b>Revise o carrinho</b><p>Escolha entrega ou retirada e informe o pagamento.</p></div></li><li><span>03</span><div><b>Confirme pelo WhatsApp</b><p>A loja combina a taxa de entrega e confirma seu pedido.</p></div></li></ol></section>
+      <section className="order-how" aria-labelledby="order-how-title"><div className="order-how-copy"><div className="intro-label"><span className="spark">?</span> PEDIR É FÁCIL</div><h2 id="order-how-title">Do seu jeito,<br/>sem complicação.</h2></div><ol><li><span>01</span><div><b>Escolha o lanche</b><p>Veja ingredientes e adicione extras se quiser.</p></div></li><li><span>02</span><div><b>Revise o carrinho</b><p>Escolha entrega ou retirada e informe o pagamento.</p></div></li><li><span>03</span><div><b>Confirme pelo WhatsApp</b><p>A loja combina a taxa de entrega e confirma seu pedido.</p></div></li></ol></section>
     </main>
 
     {itemCount > 0 && <button className="mobile-cart" onClick={openCart}><ShoppingBag size={19}/><span>Ver carrinho · {itemCount} {itemCount === 1 ? 'item' : 'itens'}</span><strong>{money(total)}</strong></button>}
 
-    {selectedProduct && <div className="overlay detail-overlay" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedProduct(null) }}><section className="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-dialog-title">
-      <div className="detail-head"><div><span className="eyebrow"><span/> PERSONALIZE SEU PEDIDO</span><h2 id="product-dialog-title">{selectedProduct.name}</h2></div><button className="close-button" onClick={() => setSelectedProduct(null)} aria-label="Fechar detalhes"><X/></button></div>
+    {selectedProduct && <div className="overlay detail-overlay" onMouseDown={event => { if (event.target === event.currentTarget) closeProductDialog() }}><section className="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-dialog-title">
+      <div className="detail-head"><div><span className="eyebrow"><span/> EDITAR ITEM DO CARRINHO</span><h2 id="product-dialog-title">{selectedProduct.name}</h2></div><button className="close-button" onClick={closeProductDialog} aria-label="Fechar edição"><X/></button></div>
       {selectedProduct.description && <p className="detail-description">{selectedProduct.description}</p>}
       <div className="detail-price-row"><span>Valor do lanche</span><strong>{money(selectedProduct.price)}</strong></div>
-      {selectedProduct.ingredients && selectedProduct.ingredients.length > 0 && <fieldset className="detail-fieldset"><legend><Leaf size={16}/> Quer retirar algum ingrediente?</legend><p>Marque apenas o que você prefere sem.</p><div className="remove-ingredients">{[...new Set(selectedProduct.ingredients)].map(ingredient => <label className={`remove-option ${removedIngredients.includes(ingredient) ? 'selected' : ''}`} key={ingredient}><input type="checkbox" checked={removedIngredients.includes(ingredient)} onChange={() => toggleRemoved(ingredient)}/><span>{removedIngredients.includes(ingredient) ? `Sem ${ingredient.toLocaleLowerCase('pt-BR')}` : ingredient}</span></label>)}</div></fieldset>}
-      <fieldset className="detail-fieldset extras-fieldset"><legend><Plus size={16}/> Quer adicionar algo?</legend><p>Adicionais opcionais, cobrados · parte.</p><div className="extras-list">{safeFoodExtras.map(extra => <label className="extra-option" key={extra.id}><span className="extra-option-name"><input type="checkbox" checked={selectedExtras.includes(extra.id)} onChange={() => toggleExtra(extra.id)}/><span className="checkmark"><Check size={13}/></span>{extra.name}</span><strong>+ {money(extra.price)}</strong></label>)}</div></fieldset>
+      {selectedProduct.ingredients && selectedProduct.ingredients.length > 0 && <div className="optional-edit"><button className="optional-toggle" type="button" aria-expanded={showIngredientOptions} onClick={() => setShowIngredientOptions(value => !value)}><span><strong>Quer retirar algum ingrediente?</strong><small>Opcional. O lanche vem como descrito.</small></span><ChevronDown className={showIngredientOptions ? 'rotated' : ''} size={18}/></button>{showIngredientOptions && <fieldset className="detail-fieldset"><legend>Escolha o que deseja retirar</legend><p>Marque apenas os ingredientes que prefere sem.</p><div className="remove-ingredients">{[...new Set(selectedProduct.ingredients)].map(ingredient => <label className={"remove-option " + (removedIngredients.includes(ingredient) ? "selected" : "")} key={ingredient}><input type="checkbox" checked={removedIngredients.includes(ingredient)} onChange={() => toggleRemoved(ingredient)}/><span>{removedIngredients.includes(ingredient) ? "Sem " + ingredient.toLocaleLowerCase('pt-BR') : ingredient}</span></label>)}</div></fieldset>}</div>}
+      <div className="optional-edit"><button className="optional-toggle" type="button" aria-expanded={showExtraOptions} onClick={() => setShowExtraOptions(value => !value)}><span><strong>Deseja acrescentar algum adicional?</strong><small>Opcional. Toque para ver as opções e os valores.</small></span><ChevronDown className={showExtraOptions ? 'rotated' : ''} size={18}/></button>{showExtraOptions && <fieldset className="detail-fieldset extras-fieldset"><legend>Adicionais disponíveis</legend><div className="extras-list">{safeFoodExtras.map(extra => <label className="extra-option" key={extra.id}><span className="extra-option-name"><input type="checkbox" checked={selectedExtras.includes(extra.id)} onChange={() => toggleExtra(extra.id)}/><span className="checkmark"><Check size={13}/></span>{extra.name}</span><strong>+ {money(extra.price)}</strong></label>)}</div></fieldset>}</div>
       <label className="field-label item-note-label">Observação deste lanche <span>opcional</span><textarea value={itemNote} onChange={event => setItemNote(event.target.value)} maxLength={180} placeholder="Ex.: cortar ao meio" rows={2}/></label>
-      <button className="primary-button add-to-cart" onClick={addSelectedProduct}>Adicionar ao carrinho <span>{money(selectedProduct.price + safeFoodExtras.filter(extra => selectedExtras.includes(extra.id)).reduce((sum, extra) => sum + extra.price, 0))}</span><Plus size={18}/></button>
+      <button className="primary-button add-to-cart" onClick={addSelectedProduct}>Salvar alterações <span>{money(selectedProduct.price + safeFoodExtras.filter(extra => selectedExtras.includes(extra.id)).reduce((sum, extra) => sum + extra.price, 0))}</span><Check size={18}/></button>
     </section></div>}
 
-    {addedConfirmation && <div className="overlay confirmation-overlay" onMouseDown={event => { if (event.target === event.currentTarget) setAddedConfirmation(false) }}><section className="added-modal" role="alertdialog" aria-modal="true" aria-labelledby="added-title" aria-live="polite"><span className="added-check"><Check size={25}/></span><div className="eyebrow"><span/> ADICIONADO AO CARRINHO</div><h2 id="added-title">Pronto! O que deseja fazer?</h2><p>{itemCount} {itemCount === 1 ? 'item no carrinho' : 'itens no carrinho'} · {money(total)}</p><button className="primary-button" onClick={openCart}>Finalizar compra <ArrowRight size={17}/></button><button className="continue-button" onClick={() => setAddedConfirmation(false)}>Continuar comprando</button></section></div>}
+    {cartNotice && <div className="cart-toast" role="status"><Check size={18}/><span>{cartNotice}</span><button onClick={openCart}>Ver carrinho</button><button className="toast-close" onClick={() => setCartNotice('')} aria-label="Fechar aviso"><X size={16}/></button></div>}
 
     {cartOpen && <div className="overlay cart-overlay" onMouseDown={event => { if (event.target === event.currentTarget) { setCartOpen(false); setCheckoutOpen(false) } }}><aside className="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
       <div className="cart-head"><div>{checkoutOpen && <button className="back-link" onClick={() => { setCheckoutOpen(false); setWhatsappOpened(false) }}><ChevronLeft size={16}/> Voltar ao carrinho</button>}<span className="eyebrow"><span/> {checkoutOpen ? 'QUASE LÁ' : 'SEU PEDIDO'}</span><h2 id="cart-title">{checkoutOpen ? 'Finalizar compra' : 'Carrinho'} <small>({itemCount})</small></h2></div><button className="close-button" onClick={() => { setCartOpen(false); setCheckoutOpen(false) }} aria-label="Fechar carrinho"><X/></button></div>
       {!checkoutOpen ? <>
         {cart.length ? <><div className="cart-empty-note"><ShoppingBag size={19}/><p>Confira os itens e quantidades antes de continuar.</p></div><div className="cart-lines">{cart.map(item => {
           const lineTotal = item.price + item.extras.reduce((sum, extra) => sum + extra.price, 0)
-          return <div className="cart-line" key={item.lineId}><div className="cart-line-description"><b>{item.name}</b><span>{money(lineTotal)} cada</span>{item.extras.length > 0 && <small>+ {item.extras.map(extra => extra.name).join(', ')}</small>}{item.removed.length > 0 && <small>Sem {item.removed.map(name => name.toLocaleLowerCase('pt-BR')).join(', ')}</small>}{item.note && <small>Obs.: {item.note}</small>}</div><div className="quantity"><button onClick={() => setQuantity(item.lineId, item.quantity - 1)} aria-label={`Diminuir ${item.name}`}><Minus size={15}/></button><b>{item.quantity}</b><button onClick={() => setQuantity(item.lineId, item.quantity + 1)} aria-label={`Aumentar ${item.name}`}><Plus size={15}/></button><button className="remove" onClick={() => setQuantity(item.lineId, 0)} aria-label={`Remover ${item.name}`}><Trash2 size={15}/></button></div></div>
-        })}</div><div className="cart-total"><span>Subtotal dos itens</span><b>{money(total)}</b></div><p className="cart-footnote">{checkout.orderType === 'delivery' ? 'A taxa de entrega será confirmada pelo WhatsApp.' : 'A entrega, se escolhida, · combinada no WhatsApp.'}</p><button className="primary-button checkout" onClick={prepareCheckout}>Finalizar compra <ArrowRight size={18}/></button><button className="continue-shopping" onClick={() => { setCartOpen(false); goToMenu() }}>Continuar comprando</button></> : <div className="empty-cart"><span><ShoppingBag size={28}/></span><h3>Seu carrinho está vazio</h3><p>Volte ao cardápio e escolha seus lanches.</p><button className="secondary-button" onClick={() => { setCartOpen(false); setCheckoutOpen(false); goToMenu() }}>Ver cardápio</button></div>}
+          return <div className="cart-line" key={item.lineId}><div className="cart-line-description"><b>{item.name}</b><span>{money(lineTotal)} cada</span>{item.extras.length > 0 && <small>+ {item.extras.map(extra => extra.name).join(', ')}</small>}{item.removed.length > 0 && <small>Sem {item.removed.map(name => name.toLocaleLowerCase('pt-BR')).join(', ')}</small>}{item.note && <small>Obs.: {item.note}</small>}<button className="edit-cart-item" onClick={() => editCartItem(item)}>Editar item</button></div><div className="quantity"><button onClick={() => setQuantity(item.lineId, item.quantity - 1)} aria-label={`Diminuir ${item.name}`}><Minus size={15}/></button><b>{item.quantity}</b><button onClick={() => setQuantity(item.lineId, item.quantity + 1)} aria-label={`Aumentar ${item.name}`}><Plus size={15}/></button><button className="remove" onClick={() => setQuantity(item.lineId, 0)} aria-label={`Remover ${item.name}`}><Trash2 size={15}/></button></div></div>
+        })}</div><div className="cart-total"><span>Subtotal dos itens</span><b>{money(total)}</b></div><p className="cart-footnote">{checkout.orderType === 'delivery' ? 'A taxa de entrega será confirmada pelo WhatsApp.' : 'A entrega, se escolhida, é combinada no WhatsApp.'}</p><button className="primary-button checkout" onClick={prepareCheckout}>Finalizar compra <ArrowRight size={18}/></button><button className="continue-shopping" onClick={() => { setCartOpen(false); goToMenu() }}>Continuar comprando</button></> : <div className="empty-cart"><span><ShoppingBag size={28}/></span><h3>Seu carrinho está vazio</h3><p>Volte ao cardápio e escolha seus lanches.</p><button className="secondary-button" onClick={() => { setCartOpen(false); setCheckoutOpen(false); goToMenu() }}>Ver cardápio</button></div>}
       </> : <form className="checkout-form" onSubmit={finishOrder}>
         {whatsappOpened && <div className="whatsapp-opened" role="status"><MessageCircle size={18}/><span>O WhatsApp foi aberto. Envie a mensagem para confirmar seu pedido.</span></div>}
         <div className="checkout-section"><label className="field-label" htmlFor="customer-name">Seu nome <span>obrigatório</span></label><input id="customer-name" name="name" required autoComplete="name" maxLength={80} value={checkout.name} onChange={event => setCheckout(current => ({ ...current, name: event.target.value }))} placeholder="Como podemos chamar você?"/></div>
