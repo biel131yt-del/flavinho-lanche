@@ -23,3 +23,24 @@
 .category-chip{color:#302d24;font-size:13px;font-weight:700}
 .menu-result-line{color:#484438;font-size:12px;font-weight:600}
 @media(max-width:600px){.product-card h3{font-size:19px}.product-category{font-size:9px}.category-chip{font-size:12px}}
+
+.product-card-bottom button{min-height:42px;padding:10px 12px;background:#f2e8c2;color:#443700;font-size:11px;font-weight:800}
+.product-card-bottom button:hover{background:#ead990;color:#241d02}
+.edit-cart-item{align-self:flex-start;border:0;background:transparent;color:#675515;text-decoration:underline;text-underline-offset:3px;font-size:10px;font-weight:700;padding:4px 0;cursor:pointer}
+.optional-edit{border-top:1px solid #ded8ca}
+.optional-toggle{width:100%;border:0;background:transparent;color:#211f18;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 0;text-align:left;cursor:pointer}
+.optional-toggle>span{display:flex;flex-direction:column;gap:5px}
+.optional-toggle strong{font-size:14px;font-weight:800}
+.optional-toggle small{font-size:11px;color:#615d52}
+.optional-toggle>svg{color:#7d691e;transition:transform .18s}
+.optional-toggle>svg.rotated{transform:rotate(180deg)}
+.optional-edit .detail-fieldset{padding:13px 0 15px;margin:0;border-top:1px solid #e1dccf}
+.cart-trigger.cart-bump{animation:cart-hop .62s cubic-bezier(.2,.8,.2,1)}
+@keyframes cart-hop{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-8px) scale(1.08)}65%{transform:translateY(2px) scale(.98)}}
+.cart-toast{position:fixed;z-index:70;right:24px;bottom:24px;display:flex;align-items:center;gap:12px;max-width:min(520px,calc(100vw - 32px));padding:13px 15px;border:1px solid #ffffff25;border-radius:7px;background:#171711;color:#fbf8ec;box-shadow:0 12px 38px #0005;font-size:12px;animation:toast-in .2s ease}
+.cart-toast>svg{color:#b5d58c;flex:none}
+.cart-toast>span{font-weight:600}
+.cart-toast button{border:0;background:transparent;color:#f6d548;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer}
+.cart-toast .toast-close{display:grid;place-items:center;color:#d6d2c7;padding:3px}
+@keyframes toast-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.product-card-bottom button{font-size:11px}.optional-toggle{padding:14px 0}.optional-toggle strong{font-size:13px}.cart-toast{right:12px;left:12px;bottom:82px;max-width:none;gap:8px;padding:12px 10px;font-size:11px}.cart-toast>span{flex:1}.cart-toast button{font-size:10px}}
