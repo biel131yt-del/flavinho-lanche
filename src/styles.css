@@ -12,3 +12,14 @@
 @media(max-width:600px){.product-modal{width:100%;max-height:92svh;border-radius:14px 14px 0 0;padding:23px 19px calc(20px + env(safe-area-inset-bottom))}.detail-head h2{font-size:24px}.order-how{grid-template-columns:1fr;gap:14px;padding:65px 22px}.payment-option{min-height:60px}.mobile-cart{bottom:calc(12px + env(safe-area-inset-bottom))}}
 .allergy-field{padding:14px 0;border-bottom:1px solid #ded9cd}.allergy-field small{font-size:10px;color:#777264;line-height:1.45;font-weight:400}
 
+
+/* Contraste e leitura dos titulos do cardapio */
+.menu-heading h2{color:#12110d;font-weight:800}
+.menu-heading p{color:#454238}
+.product-card h3{color:#12110d;font-size:20px;font-weight:800;line-height:1.25;letter-spacing:-.025em}
+.product-category{color:#554500;background:#f1e8c5;border-radius:3px;padding:5px 7px;font-size:10px;font-weight:800;letter-spacing:.08em}
+.product-card p{color:#514d42;font-size:13px;line-height:1.55}
+.product-card .product-description-empty{color:#514d42}
+.category-chip{color:#302d24;font-size:13px;font-weight:700}
+.menu-result-line{color:#484438;font-size:12px;font-weight:600}
+@media(max-width:600px){.product-card h3{font-size:19px}.product-category{font-size:9px}.category-chip{font-size:12px}}
