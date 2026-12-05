@@ -271,7 +271,7 @@ export default function App() {
 
       <section className="menu-section" id="cardapio" aria-labelledby="menu-title">
         <div className="menu-heading">
-          <div><div className="intro-label"><span className="spark" aria-hidden="true" /> ESCOLHA SEUS FAVORITOS</div><h2 id="menu-title">Cardápio</h2><p>Toque em um lanche para ver os detalhes e personalizar seu pedido.</p></div>
+          <div><div className="intro-label"><span className="spark" aria-hidden="true" /> ESCOLHA SEUS FAVORITOS</div><h2 id="menu-title">Cardápio</h2><p>Escolha uma categoria, selecione os itens e monte seu pedido.</p></div>
           <label className="menu-search"><Search size={18}/><span className="sr-only">Buscar no cardápio</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar no cardápio" /></label>
         </div>
         <div className="category-switch" role="tablist" aria-label="Categorias do cardápio">
@@ -285,11 +285,11 @@ export default function App() {
           <h3>{product.name}</h3>
           {product.description ? <p>{product.description}</p> : <p className="product-description-empty">{product.category === "Bebidas" ? "Bebida gelada para acompanhar seu pedido." : "Preparado na hora. Adicione ao pedido e escolha os adicionais."}</p>}
           <div className="product-card-bottom"><strong>{money(product.price)}</strong><button onClick={() => openProduct(product)} aria-label={"Escolher " + product.name}>{product.category === 'Bebidas' ? 'Escolher esta bebida' : 'Escolher este lanche'} <ArrowRight size={16}/></button></div>
-        </article>)}</div> : <div className="no-results"><SearchX size={25}/><h3>Não encontramos esse lanche</h3><p>Tente outro nome ou escolha uma categoria diferente.</p><button className="text-link" onClick={() => { setSearch(''); setActiveCategory('Lanches') }}>Limpar busca</button></div>}
+        </article>)}</div> : <div className="no-results"><SearchX size={25}/><h3>Não encontramos esse item</h3><p>Tente outro nome ou altere a categoria selecionada.</p><button className="text-link" onClick={() => { setSearch(''); setActiveCategory('Lanches') }}>Limpar busca</button></div>}
         <p className="menu-note">Os adicionais são opcionais. A taxa de entrega é confirmada pelo WhatsApp conforme o endereço.</p>
       </section>
 
-      <section className="order-how" aria-labelledby="order-how-title"><div className="order-how-copy"><div className="intro-label"><span className="spark" aria-hidden="true" /> PEDIR É FÁCIL</div><h2 id="order-how-title">Do seu jeito,<br/>sem complicação.</h2></div><ol><li><span>01</span><div><b>Escolha o lanche</b><p>Veja ingredientes e adicione extras se quiser.</p></div></li><li><span>02</span><div><b>Revise o carrinho</b><p>Escolha entrega ou retirada e informe o pagamento.</p></div></li><li><span>03</span><div><b>Confirme pelo WhatsApp</b><p>A loja combina a taxa de entrega e confirma seu pedido.</p></div></li></ol></section>
+      <section className="order-how" aria-labelledby="order-how-title"><div className="order-how-copy"><div className="intro-label"><span className="spark" aria-hidden="true" /> PEDIR É FÁCIL</div><h2 id="order-how-title">Do seu jeito,<br/>sem complicação.</h2></div><ol><li><span>01</span><div><b>Escolha seus itens</b><p>Veja ingredientes e adicione extras se quiser.</p></div></li><li><span>02</span><div><b>Revise o carrinho</b><p>Escolha entrega ou retirada e informe o pagamento.</p></div></li><li><span>03</span><div><b>Confirme pelo WhatsApp</b><p>A loja combina a taxa de entrega e confirma seu pedido.</p></div></li></ol></section>
     </main>
 
     {itemCount > 0 && <button className="mobile-cart" onClick={openCart} style={showAddChoice ? { display: 'none' } : undefined}><ShoppingBag size={19}/><span>Ver carrinho · {itemCount} {itemCount === 1 ? 'item' : 'itens'}</span><strong>{money(total)}</strong></button>}
