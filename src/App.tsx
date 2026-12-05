@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { ShoppingBag, MapPin, Clock3, Bike, Store, Plus, Minus, Trash2, X, ArrowRight, MessageCircle, Utensils, Search, Check, ChevronLeft, Leaf, CreditCard, Banknote, Smartphone, SearchX } from 'lucide-react'
 import { menuCategories, menuExtras, menuProducts, type MenuProduct } from './menu'
+import { getDeliveryFee } from './delivery'
 
 type CartLine = {
   lineId: string
@@ -25,12 +26,13 @@ type CheckoutData = {
   payment: PaymentMethod
   needsChange: boolean
   changeFor: string
+  allergyNote: string
 }
 
 const whatsapp = '5517996734368'
 const address = 'R. Maranh�o, 2241 - Centro, Catanduva - SP, 15800-020'
 const money = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value)
-const blankCheckout: CheckoutData = { name: '', orderType: '', street: '', number: '', neighborhood: '', reference: '', payment: '', needsChange: false, changeFor: '' }
+const blankCheckout: CheckoutData = { name: '', orderType: '', street: '', number: '', neighborhood: '', reference: '', payment: '', needsChange: false, changeFor: '', allergyNote: '' }
 const safeFoodExtras = menuExtras.filter(extra => extra.id !== 'gelo-limao')
 
 export default function App() {
@@ -51,6 +53,7 @@ export default function App() {
 
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0)
   const total = useMemo(() => cart.reduce((sum, item) => sum + (item.price + item.extras.reduce((extraSum, extra) => extraSum + extra.price, 0)) * item.quantity, 0), [cart])
+  const deliveryFee = checkout.orderType === 'delivery' ? getDeliveryFee(checkout.neighborhood) : 0
   const isDialogOpen = cartOpen || selectedProduct !== null || addedConfirmation
 
   const filteredProducts = useMemo(() => {
@@ -180,8 +183,10 @@ export default function App() {
       `Tipo: ${checkout.orderType === 'delivery' ? 'Entrega' : 'Retirada no local'}`,
       addressLines,
       `Pagamento: ${paymentName}${changeLine}`,
+      checkout.allergyNote.trim() ? `\nAlergias/restri��es informadas: ${checkout.allergyNote.trim()}\nAten��o: confirmar diretamente com a loja se o preparo � seguro.` : '',
       `\nItens:\n${itemLines}`,
       `\nSubtotal dos itens: ${money(total)}${deliveryLine}`,
+      checkout.orderType === 'delivery' && deliveryFee !== null ? `\nTaxa de entrega: ${money(deliveryFee)}\nTotal previsto: ${money(total + deliveryFee)}` : '',
       `\nPor favor, confirme meu pedido.`,
     ].join('\n')
     const url = `https://api.whatsapp.com/send?phone=${whatsapp}&text=${encodeURIComponent(message)}`
@@ -266,9 +271,10 @@ export default function App() {
         <fieldset className="checkout-section checkout-choice"><legend>Como quer receber? <span>obrigat�rio</span></legend><div className="choice-cards"><label className={`choice-card ${checkout.orderType === 'delivery' ? 'selected' : ''}`}><input type="radio" name="orderType" required checked={checkout.orderType === 'delivery'} onChange={() => setCheckout(current => ({ ...current, orderType: 'delivery' }))}/><Bike size={19}/><span><b>Entrega</b><small>Receba no seu endere�o</small></span></label><label className={`choice-card ${checkout.orderType === 'pickup' ? 'selected' : ''}`}><input type="radio" name="orderType" required checked={checkout.orderType === 'pickup'} onChange={() => setCheckout(current => ({ ...current, orderType: 'pickup' }))}/><Store size={19}/><span><b>Retirada</b><small>Rua Maranh�o, 2241</small></span></label></div></fieldset>
         {checkout.orderType === 'delivery' && <div className="checkout-section address-fields"><p className="section-caption">Onde entregamos?</p><label className="field-label" htmlFor="delivery-street">Rua ou avenida</label><input id="delivery-street" required autoComplete="address-line1" value={checkout.street} onChange={event => setCheckout(current => ({ ...current, street: event.target.value }))} placeholder="Nome da rua"/><div className="address-row"><label className="field-label" htmlFor="delivery-number">N�mero<input id="delivery-number" required inputMode="numeric" value={checkout.number} onChange={event => setCheckout(current => ({ ...current, number: event.target.value }))} placeholder="N�"/></label><label className="field-label" htmlFor="delivery-neighborhood">Bairro<input id="delivery-neighborhood" required autoComplete="address-level3" value={checkout.neighborhood} onChange={event => setCheckout(current => ({ ...current, neighborhood: event.target.value }))} placeholder="Seu bairro"/></label></div><label className="field-label" htmlFor="delivery-reference">Complemento ou ponto de refer�ncia <span>opcional</span><input id="delivery-reference" autoComplete="address-line2" maxLength={100} value={checkout.reference} onChange={event => setCheckout(current => ({ ...current, reference: event.target.value }))} placeholder="Casa, ap., perto de."/></label><a className="address-map-link" href="https://maps.google.com/?q=R.+Maranh%C3%A3o,+2241,+Centro,+Catanduva,+SP" target="_blank" rel="noreferrer"><MapPin size={15}/> Ver endere�o da loja</a></div>}
         {checkout.orderType === 'pickup' && <div className="pickup-confirm"><MapPin size={17}/><span><b>Retirada no local</b><small>R. Maranh�o, 2241 - Centro, Catanduva</small></span></div>}
+        <label className="field-label allergy-field" htmlFor="allergy-note">Alergias ou restri��es alimentares <span>opcional</span><textarea id="allergy-note" value={checkout.allergyNote} onChange={event => setCheckout(current => ({ ...current, allergyNote: event.target.value }))} maxLength={240} placeholder="Ex.: alergia a leite ou restri��o a algum ingrediente" rows={2}/><small>Descreva e confirme diretamente com a loja se o preparo � seguro.</small></label>
         <fieldset className="checkout-section checkout-choice payment-choice"><legend>Como pretende pagar? <span>obrigat�rio</span></legend><div className="payment-list"><label className={`payment-option ${checkout.payment === 'pix' ? 'selected' : ''}`}><input type="radio" name="payment" required checked={checkout.payment === 'pix'} onChange={() => setCheckout(current => ({ ...current, payment: 'pix', needsChange: false }))}/><Smartphone size={18}/><span>Pix</span></label><label className={`payment-option ${checkout.payment === 'cash' ? 'selected' : ''}`}><input type="radio" name="payment" required checked={checkout.payment === 'cash'} onChange={() => setCheckout(current => ({ ...current, payment: 'cash' }))}/><Banknote size={18}/><span>Dinheiro</span></label><label className={`payment-option ${checkout.payment === 'card' ? 'selected' : ''}`}><input type="radio" name="payment" required checked={checkout.payment === 'card'} onChange={() => setCheckout(current => ({ ...current, payment: 'card', needsChange: false }))}/><CreditCard size={18}/><span>Cart�o</span></label></div></fieldset>
         {checkout.payment === 'cash' && <div className="cash-change"><label className="change-toggle"><input type="checkbox" checked={checkout.needsChange} onChange={event => setCheckout(current => ({ ...current, needsChange: event.target.checked, changeFor: event.target.checked ? current.changeFor : '' }))}/><span className="checkmark"><Check size={13}/></span><span>Precisa de troco?</span></label>{checkout.needsChange && <label className="field-label" htmlFor="change-for">Troco para quanto?<div className="currency-input"><span>R$</span><input id="change-for" type="number" inputMode="decimal" min="0.01" step="0.01" required value={checkout.changeFor} onChange={event => setCheckout(current => ({ ...current, changeFor: event.target.value }))} placeholder="50,00"/></div></label>}</div>}
-        <div className="checkout-summary"><span>Subtotal dos itens</span><b>{money(total)}</b><small>{checkout.orderType === 'delivery' ? 'Taxa de entrega confirmada pela loja no WhatsApp.' : checkout.orderType === 'pickup' ? 'Retirada no local, sem taxa de entrega.' : 'Escolha entrega ou retirada para ver as informa��es.'}</small></div>
+        <div className="checkout-summary"><span>Subtotal dos itens</span><b>{money(total)}</b>{checkout.orderType === 'delivery' && <><span>Taxa de entrega</span><b>{deliveryFee === null ? 'A confirmar' : money(deliveryFee)}</b>{deliveryFee !== null && <><span>Total previsto</span><b>{money(total + deliveryFee)}</b></>}</>}<small>{checkout.orderType === 'delivery' ? deliveryFee === null ? 'Ainda n�o h� taxa cadastrada para este bairro. A loja confirma o valor no WhatsApp.' : 'A taxa cadastrada ser� confirmada pela loja no WhatsApp.' : checkout.orderType === 'pickup' ? 'Retirada no local, sem taxa de entrega.' : 'Escolha entrega ou retirada para ver as informa��es.'}</small></div>
         <button className="primary-button checkout submit-order" type="submit">Continuar pelo WhatsApp <MessageCircle size={18}/></button><p className="checkout-privacy">Seu pedido s� ser� confirmado depois que voc� enviar a mensagem pelo WhatsApp.</p>
       </form>}
     </aside></div>}
