@@ -12,6 +12,7 @@ export type MenuExtra = { id: string; name: string; price: number }
 
 export const menuCategories = [
   'Destaques',
+  'Bebidas',
   'Hambúrguer gourmet',
   'Porções',
   'Calabresa',
@@ -70,5 +71,18 @@ export const menuExtras: MenuExtra[] = [
   { id: 'presunto', name: 'Presunto', price: 7 },
   { id: 'selar-queijo', name: 'Selar com queijo', price: 10 },
   { id: 'gelo-limao', name: 'Gelo e limão', price: 2 },
+  { id: 'coca-cola-350', name: 'Coca-Cola 350 ml', category: 'Bebidas', price: 7 },
+  { id: 'coca-cola-600', name: 'Coca-Cola 600 ml', category: 'Bebidas', price: 9 },
+  { id: 'coca-cola-1l', name: 'Coca-Cola 1 L', category: 'Bebidas', price: 10 },
+  { id: 'coca-cola-2l', name: 'Coca-Cola 2 L', category: 'Bebidas', price: 17 },
+  { id: 'coca-cola-ks', name: 'Coca-Cola KS', category: 'Bebidas', price: 4.5 },
+  { id: 'guarana-kuat-350', name: 'Guaraná Kuat 350 ml', category: 'Bebidas', price: 6 },
+  { id: 'guarana-devito-600', name: 'Guaraná Devito 600 ml', category: 'Bebidas', price: 7 },
+  { id: 'guarana-devito-2l', name: 'Guaraná Devito 2 L', category: 'Bebidas', price: 11 },
+  { id: 'sprite-350', name: 'Sprite 350 ml', category: 'Bebidas', price: 6 },
+  { id: 'sprite-lemon-fresh-510', name: 'Sprite Lemon Fresh 510 ml', category: 'Bebidas', price: 7 },
+  { id: 'suco-del-valle-1l', name: 'Suco Del Valle 1 L', category: 'Bebidas', price: 9 },
+  { id: 'agua-mineral-510', name: 'Água Mineral 510 ml', category: 'Bebidas', price: 5 },
+  { id: 'agua-mineral-gas-500', name: 'Água Mineral com Gás 500 ml', category: 'Bebidas', price: 6 },
 ]
 
