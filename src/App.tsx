@@ -251,7 +251,7 @@ export default function App() {
       <section className="hero" aria-labelledby="hero-title">
         <img className="hero-photo" src="/hero-flavinho.webp" alt="Fachada iluminada do Flavinho's Lanches em uma noite movimentada" fetchPriority="high" />
         <div className="hero-shade" />
-        <div className="hero-nav"><a className="hero-logo" href="#inicio"><span className="brand-icon" aria-hidden="true">FL</span> FLAVINHO'S <b>LANCHES</b></a><span className="open-pill"><i/> ATENDIMENTO NOTURNO</span></div>
+        <div className="hero-nav"><a className="hero-logo" href="#inicio" aria-label="Flavinho's Lanches, início"><img className="hero-logo-image" src="/flavinho-logo.png" alt="" aria-hidden="true" /></a><span className="open-pill"><i/> ATENDIMENTO NOTURNO</span></div>
         <div className="hero-copy">
           <div className="eyebrow"><span/> O SABOR QUE REÚNE</div>
           <h1 id="hero-title">A fome bateu?<br/><em>Deixa com a gente.</em></h1>
