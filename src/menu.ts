@@ -1,0 +1,74 @@
+export type MenuProduct = {
+  id: string
+  name: string
+  category: string
+  price: number
+  description?: string
+  ingredients?: string[]
+  tag?: string
+}
+
+export type MenuExtra = { id: string; name: string; price: number }
+
+export const menuCategories = [
+  'Destaques',
+  'Hamb�rguer gourmet',
+  'Por��es',
+  'Calabresa',
+  'Misto quente',
+  'Frango',
+  'Bauru',
+] as const
+
+export const menuProducts: MenuProduct[] = [
+  { id: 'cinco-carnes', name: 'Lanche Cinco Carnes', category: 'Destaques', price: 47, tag: 'Lanches novos', description: 'Hamb�rguer de costela 220 g recheado com carne seca, presunto, bacon e calabresa.', ingredients: ['Carne seca', 'Presunto', 'Bacon', 'Calabresa', 'Tomate', 'Alface', 'R�cula'] },
+  { id: 'quatro-carnes', name: 'Lanche Quatro Carnes', category: 'Destaques', price: 40, tag: 'Lanches novos', description: 'Hamb�rguer de costela 180 g, presunto, bacon e calabresa.', ingredients: ['Presunto', 'Bacon', 'Calabresa', 'Tomate', 'Alface', 'R�cula'] },
+  { id: 'suino', name: 'Lanche Su�no', category: 'Destaques', price: 40, tag: 'Lanches novos', description: 'Hamb�rguer su�no 180 g com queijo coalho, bacon, presunto e mussarela.', ingredients: ['Queijo coalho', 'Bacon', 'Presunto', 'Mussarela', 'Tomate', 'Alface', 'R�cula'] },
+  { id: 'frango-queijo-coalho', name: 'Lanche de Frango', category: 'Destaques', price: 40, tag: 'Lanches novos', description: 'Hamb�rguer de frango 180 g com queijo coalho, frango, presunto e mussarela.', ingredients: ['Queijo coalho', 'Frango', 'Presunto', 'Mussarela', 'Tomate', 'Alface', 'R�cula'] },
+  { id: 'tres-queijos', name: 'Lanche de Tr�s Queijos', category: 'Destaques', price: 40, tag: 'Lanches novos', description: 'Catupiry empanado 220 g, mussarela e cheddar. N�o vai carne.', ingredients: ['Catupiry empanado', 'Mussarela', 'Cheddar', 'Tomate', 'Alface', 'R�cula'] },
+  { id: 'catupiry-empanado', name: 'Catupiry Empanado', category: 'Hamb�rguer gourmet', price: 14 },
+  { id: 'hamburguer-costela', name: 'Hamb�rguer Costela', category: 'Hamb�rguer gourmet', price: 16 },
+  { id: 'costela-carne-seca', name: 'Hamb�rguer Costela com Carne Seca', category: 'Hamb�rguer gourmet', price: 21 },
+  { id: 'frango-coalho-gourmet', name: 'Hamb�rguer de Frango com Queijo Coalho', category: 'Hamb�rguer gourmet', price: 14 },
+  { id: 'porco-coalho-gourmet', name: 'Hamb�rguer de Porco com Queijo Coalho', category: 'Hamb�rguer gourmet', price: 14 },
+  { id: 'batata-300', name: 'Batata Frita � 300 g', category: 'Por��es', price: 27 },
+  { id: 'batata-500', name: 'Batata Frita � 500 g', category: 'Por��es', price: 33 },
+  { id: 'batata-bacon-catupiry-300', name: 'Batata Frita com Bacon e Catupiry � 300 g', category: 'Por��es', price: 30 },
+  { id: 'batata-bacon-catupiry-500', name: 'Batata Frita com Bacon e Catupiry � 500 g', category: 'Por��es', price: 36 },
+  { id: 'x-calabresa', name: 'X-Calabresa', category: 'Calabresa', price: 33, description: 'Calabresa, cebola, presunto, mussarela e salada.', ingredients: ['Calabresa', 'Cebola', 'Presunto', 'Mussarela', 'Alface', 'Tomate', 'R�cula'] },
+  { id: 'x-calabresa-hamburguer', name: 'X-Calabresa Hamb�rguer', category: 'Calabresa', price: 36, description: 'Calabresa, hamb�rguer, cebola, presunto, mussarela e salada.', ingredients: ['Calabresa', 'Hamb�rguer', 'Cebola', 'Presunto', 'Mussarela', 'Alface', 'Tomate', 'R�cula'] },
+  { id: 'x-calabresa-catupiry', name: 'X-Calabresa Catupiry', category: 'Calabresa', price: 36, description: 'Calabresa, cebola, catupiry, presunto, mussarela e salada.', ingredients: ['Calabresa', 'Cebola', 'Catupiry', 'Presunto', 'Mussarela', 'Alface', 'Tomate', 'R�cula'] },
+  { id: 'misto-quente', name: 'Misto Quente', category: 'Misto quente', price: 26, description: 'Presunto, mussarela e salada.', ingredients: ['Presunto', 'Mussarela', 'Alface', 'Tomate', 'R�cula'] },
+  { id: 'americano', name: 'Americano', category: 'Misto quente', price: 29, description: 'Ovo, presunto, mussarela e salada.', ingredients: ['Ovo', 'Presunto', 'Mussarela', 'Alface', 'Tomate', 'R�cula'] },
+  { id: 'x-frango', name: 'X-Frango', category: 'Frango', price: 32, description: 'Frango, presunto, mussarela e salada.', ingredients: ['Frango', 'Presunto', 'Mussarela', 'Alface', 'Tomate', 'R�cula'] },
+  { id: 'x-frango-milho', name: 'X-Frango Milho', category: 'Frango', price: 34, description: 'Frango, milho, presunto, mussarela e salada.', ingredients: ['Frango', 'Milho', 'Presunto', 'Mussarela', 'Alface', 'Tomate', 'R�cula'] },
+  { id: 'x-frango-calabresa', name: 'X-Frango Calabresa', category: 'Frango', price: 34, description: 'Frango, calabresa, presunto, mussarela e salada.', ingredients: ['Frango', 'Calabresa', 'Presunto', 'Mussarela', 'Alface', 'Tomate', 'R�cula'] },
+  { id: 'x-frango-bacon', name: 'X-Frango Bacon', category: 'Frango', price: 37, description: 'Frango, bacon, presunto, mussarela e salada.', ingredients: ['Frango', 'Bacon', 'Presunto', 'Mussarela', 'Alface', 'Tomate', 'R�cula'] },
+  { id: 'x-frango-catupiry', name: 'X-Frango Catupiry', category: 'Frango', price: 37, description: 'Frango, catupiry, presunto, mussarela e salada.', ingredients: ['Frango', 'Catupiry', 'Presunto', 'Mussarela', 'Alface', 'Tomate', 'R�cula'] },
+  { id: 'x-frango-tudo', name: 'X-Frango Tudo', category: 'Frango', price: 46, description: 'Frango, bacon, calabresa, milho, ovo, presunto, mussarela e salada.', ingredients: ['Frango', 'Bacon', 'Calabresa', 'Milho', 'Ovo', 'Presunto', 'Mussarela', 'Alface', 'Tomate', 'R�cula'] },
+  { id: 'x-frango-tudo-catupiry', name: 'X-Frango Tudo Catupiry', category: 'Frango', price: 48, description: 'Frango, bacon, calabresa, milho, ovo, catupiry, presunto, mussarela e salada.', ingredients: ['Frango', 'Bacon', 'Calabresa', 'Milho', 'Ovo', 'Catupiry', 'Presunto', 'Mussarela', 'Alface', 'Tomate', 'R�cula'] },
+  { id: 'bauru-presunto', name: 'Bauru de Presunto', category: 'Bauru', price: 29, description: 'Presunto, mussarela, cebola e salada.', ingredients: ['Presunto', 'Mussarela', 'Cebola', 'Alface', 'Tomate', 'R�cula'] },
+  { id: 'bauru-hamburguer', name: 'Bauru de Hamb�rguer', category: 'Bauru', price: 34, description: '2 hamb�rgueres, cebola, mussarela e salada.', ingredients: ['Hamb�rguer', 'Cebola', 'Mussarela', 'Alface', 'Tomate', 'R�cula'] },
+  { id: 'bauru-frango', name: 'Bauru Frango', category: 'Bauru', price: 39, description: '200 g de fil� de frango, cebola, mussarela e salada.', ingredients: ['Fil� de frango', 'Cebola', 'Mussarela', 'Alface', 'Tomate', 'R�cula'] },
+  { id: 'bauru-file-mignon', name: 'Bauru de Fil� Mignon', category: 'Bauru', price: 56, description: '250 g de fil� mignon, cebola, mussarela e salada.', ingredients: ['Fil� mignon', 'Cebola', 'Mussarela', 'Alface', 'Tomate', 'R�cula'] },
+]
+
+export const menuExtras: MenuExtra[] = [
+  { id: 'bacon', name: 'Bacon', price: 8 },
+  { id: 'batata-palha', name: 'Batata palha', price: 3 },
+  { id: 'cheddar', name: 'Cheddar', price: 7 },
+  { id: 'calabresa', name: 'Calabresa', price: 8 },
+  { id: 'catupiry', name: 'Catupiry', price: 7 },
+  { id: 'frango', name: 'Frango', price: 7 },
+  { id: 'salsicha', name: 'Salsicha', price: 3 },
+  { id: 'cebola', name: 'Cebola', price: 3 },
+  { id: 'salada', name: 'Salada', price: 4 },
+  { id: 'hamburguer', name: 'Hamb�rguer', price: 8 },
+  { id: 'milho', name: 'Milho', price: 5 },
+  { id: 'mussarela', name: 'Mussarela', price: 7 },
+  { id: 'ovo', name: 'Ovo', price: 4 },
+  { id: 'presunto', name: 'Presunto', price: 7 },
+  { id: 'selar-queijo', name: 'Selar com queijo', price: 10 },
+  { id: 'gelo-limao', name: 'Gelo e lim�o', price: 2 },
+]
+
