@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { ShoppingBag, MapPin, Clock3, Bike, Store, Plus, Minus, Trash2, X, ArrowRight, MessageCircle, Search, Check, ChevronLeft, ChevronDown, Leaf, CreditCard, Banknote, Smartphone, SearchX } from 'lucide-react'
-import { menuCategories, menuExtras, menuProducts, type MenuProduct } from './menu'
+import { menuExtras, menuProducts, type MenuProduct } from './menu'
 import { getDeliveryFee } from './delivery'
 
 type CartLine = {
@@ -41,12 +41,13 @@ export default function App() {
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [cart, setCart] = useState<CartLine[]>([])
   const [cartReady, setCartReady] = useState(false)
-  const [activeCategory, setActiveCategory] = useState<string>('Todos')
+  const [activeCategory, setActiveCategory] = useState<string>('Lanches')
   const [search, setSearch] = useState('')
   const [selectedProduct, setSelectedProduct] = useState<MenuProduct | null>(null)
   const [selectedExtras, setSelectedExtras] = useState<string[]>([])
   const [removedIngredients, setRemovedIngredients] = useState<string[]>([])
   const [itemNote, setItemNote] = useState('')
+  const [selectedQuantity, setSelectedQuantity] = useState(1)
   const [cartNotice, setCartNotice] = useState('')
   const [showAddChoice, setShowAddChoice] = useState(false)
   const [cartBump, setCartBump] = useState(false)
@@ -64,7 +65,7 @@ export default function App() {
   const filteredProducts = useMemo(() => {
     const term = search.trim().toLocaleLowerCase('pt-BR')
     return menuProducts.filter(product => {
-      const matchesCategory = activeCategory === 'Todos' || product.category === activeCategory
+      const matchesCategory = activeCategory === 'Bebidas' ? product.category === 'Bebidas' : product.category !== 'Bebidas'
       const searchable = `${product.name} ${product.category} ${product.description ?? ''}`.toLocaleLowerCase('pt-BR')
       return matchesCategory && (!term || searchable.includes(term))
     })
@@ -120,6 +121,7 @@ export default function App() {
     setSelectedExtras(item?.extras.map(extra => extra.id) ?? [])
     setRemovedIngredients(item?.removed ?? [])
     setItemNote(item?.note ?? '')
+    setSelectedQuantity(item?.quantity ?? 1)
     setShowIngredientOptions(false)
     setShowExtraOptions(false)
     setCartOpen(false)
@@ -128,25 +130,6 @@ export default function App() {
 
   function notifyCart(message: string) {
     setCartNotice(message)
-  }
-
-  function addProductToCart(product: MenuProduct) {
-    const line: CartLine = {
-      lineId: Date.now().toString() + '-' + Math.random().toString(36).slice(2, 8),
-      productId: product.id,
-      name: product.name,
-      price: product.price,
-      quantity: 1,
-      extras: [],
-      removed: [],
-      note: '',
-    }
-    setCart(current => [...current, line])
-    setCartBump(true)
-    window.setTimeout(() => setCartBump(false), 650)
-    setWhatsappOpened(false)
-    setCartNotice(product.name + ' adicionado ao carrinho.')
-    setShowAddChoice(true)
   }
 
   function editCartItem(item: CartLine) {
@@ -163,15 +146,37 @@ export default function App() {
   }
 
   function addSelectedProduct() {
-    if (!selectedProduct || !editingLineId) return
-    const extras = safeFoodExtras.filter(extra => selectedExtras.includes(extra.id))
-    setCart(current => current.map(item => item.lineId === editingLineId
-      ? { ...item, extras, removed: removedIngredients, note: itemNote.trim() }
-      : item))
+    if (!selectedProduct) return
+    const extras = selectedProduct.category === 'Bebidas' ? [] : safeFoodExtras.filter(extra => selectedExtras.includes(extra.id))
+
+    if (editingLineId) {
+      setCart(current => current.map(item => item.lineId === editingLineId
+        ? { ...item, quantity: selectedQuantity, extras, removed: removedIngredients, note: itemNote.trim() }
+        : item))
+      setSelectedProduct(null)
+      setEditingLineId(null)
+      setCartOpen(true)
+      notifyCart('Alterações salvas no carrinho.')
+      return
+    }
+
+    const line: CartLine = {
+      lineId: Date.now().toString() + '-' + Math.random().toString(36).slice(2, 8),
+      productId: selectedProduct.id,
+      name: selectedProduct.name,
+      price: selectedProduct.price,
+      quantity: selectedQuantity,
+      extras,
+      removed: removedIngredients,
+      note: itemNote.trim(),
+    }
+    setCart(current => [...current, line])
+    setCartBump(true)
+    window.setTimeout(() => setCartBump(false), 650)
     setSelectedProduct(null)
-    setEditingLineId(null)
-    setCartOpen(true)
-    notifyCart('Alterações salvas no carrinho.')
+    setWhatsappOpened(false)
+    setCartNotice(selectedProduct.name + ' adicionado ao carrinho.')
+    setShowAddChoice(true)
   }
 
   function setQuantity(lineId: string, next: number) {
@@ -267,18 +272,20 @@ export default function App() {
       <section className="menu-section" id="cardapio" aria-labelledby="menu-title">
         <div className="menu-heading">
           <div><div className="intro-label"><span className="spark" aria-hidden="true" /> ESCOLHA SEUS FAVORITOS</div><h2 id="menu-title">Cardápio</h2><p>Toque em um lanche para ver os detalhes e personalizar seu pedido.</p></div>
-          <label className="menu-search"><Search size={18}/><span className="sr-only">Buscar no cardápio</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar um lanche" /></label>
+          <label className="menu-search"><Search size={18}/><span className="sr-only">Buscar no cardápio</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar no cardápio" /></label>
         </div>
-        <div className="category-scroll" role="group" aria-label="Filtrar cardápio por categoria">
-          {['Todos', ...menuCategories].map(category => <button key={category} className={`category-chip ${activeCategory === category ? 'active' : ''}`} onClick={() => setActiveCategory(category)} aria-pressed={activeCategory === category}>{category}</button>)}
+        <div className="category-switch" role="tablist" aria-label="Categorias do cardápio">
+          {(['Lanches', 'Bebidas'] as const).map(category => <button key={category} type="button" role="tab" className={`category-tab ${activeCategory === category ? 'active' : ''}`} onClick={() => { setActiveCategory(category); setSearch('') }} aria-selected={activeCategory === category}>
+            <strong>{category}</strong><small>{category === 'Lanches' ? 'Feitos na hora' : 'Para acompanhar'}</small>
+          </button>)}
         </div>
         <div className="menu-result-line"><span>{filteredProducts.length} {filteredProducts.length === 1 ? 'opção' : 'opções'}</span><span>Preços em reais</span></div>
         {filteredProducts.length ? <div className="product-grid">{filteredProducts.map(product => <article className="product-card" key={product.id}>
           <div className="product-card-top"><span className="product-category">{product.tag ?? product.category}</span></div>
           <h3>{product.name}</h3>
           {product.description ? <p>{product.description}</p> : <p className="product-description-empty">{product.category === "Bebidas" ? "Bebida gelada para acompanhar seu pedido." : "Preparado na hora. Adicione ao pedido e escolha os adicionais."}</p>}
-          <div className="product-card-bottom"><strong>{money(product.price)}</strong><button onClick={() => addProductToCart(product)} aria-label={"Adicionar " + product.name + " ao pedido"}>Adicionar ao pedido <Plus size={16}/></button></div>
-        </article>)}</div> : <div className="no-results"><SearchX size={25}/><h3>Não encontramos esse lanche</h3><p>Tente outro nome ou escolha uma categoria diferente.</p><button className="text-link" onClick={() => { setSearch(''); setActiveCategory('Todos') }}>Limpar busca</button></div>}
+          <div className="product-card-bottom"><strong>{money(product.price)}</strong><button onClick={() => openProduct(product)} aria-label={"Escolher " + product.name}>{product.category === 'Bebidas' ? 'Escolher esta bebida' : 'Escolher este lanche'} <ArrowRight size={16}/></button></div>
+        </article>)}</div> : <div className="no-results"><SearchX size={25}/><h3>Não encontramos esse lanche</h3><p>Tente outro nome ou escolha uma categoria diferente.</p><button className="text-link" onClick={() => { setSearch(''); setActiveCategory('Lanches') }}>Limpar busca</button></div>}
         <p className="menu-note">Os adicionais são opcionais. A taxa de entrega é confirmada pelo WhatsApp conforme o endereço.</p>
       </section>
 
@@ -288,13 +295,18 @@ export default function App() {
     {itemCount > 0 && <button className="mobile-cart" onClick={openCart} style={showAddChoice ? { display: 'none' } : undefined}><ShoppingBag size={19}/><span>Ver carrinho · {itemCount} {itemCount === 1 ? 'item' : 'itens'}</span><strong>{money(total)}</strong></button>}
 
     {selectedProduct && <div className="overlay detail-overlay" onMouseDown={event => { if (event.target === event.currentTarget) closeProductDialog() }}><section className="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-dialog-title">
-      <div className="detail-head"><div><span className="eyebrow"><span/> EDITAR ITEM DO CARRINHO</span><h2 id="product-dialog-title">{selectedProduct.name}</h2></div><button className="close-button" onClick={closeProductDialog} aria-label="Fechar edição"><X/></button></div>
+      <div className="detail-head"><div><span className="eyebrow"><span/> {editingLineId ? 'EDITAR ITEM DO CARRINHO' : selectedProduct.category === 'Bebidas' ? 'BEBIDA PARA ACOMPANHAR' : 'ESCOLHA SEU LANCHE'}</span><h2 id="product-dialog-title">{selectedProduct.name}</h2></div><button className="close-button" onClick={closeProductDialog} aria-label="Fechar detalhes"><X/></button></div>
       {selectedProduct.description && <p className="detail-description">{selectedProduct.description}</p>}
-      <div className="detail-price-row"><span>Valor do lanche</span><strong>{money(selectedProduct.price)}</strong></div>
+      <div className="detail-price-row"><span>Valor do item</span><strong>{money(selectedProduct.price)}</strong></div>
       {selectedProduct.ingredients && selectedProduct.ingredients.length > 0 && <div className="optional-edit"><button className="optional-toggle" type="button" aria-expanded={showIngredientOptions} onClick={() => setShowIngredientOptions(value => !value)}><span><strong>Quer retirar algum ingrediente?</strong><small>Opcional. O lanche vem como descrito.</small></span><ChevronDown className={showIngredientOptions ? 'rotated' : ''} size={18}/></button>{showIngredientOptions && <fieldset className="detail-fieldset"><legend>Escolha o que deseja retirar</legend><p>Marque apenas os ingredientes que prefere sem.</p><div className="remove-ingredients">{[...new Set(selectedProduct.ingredients)].map(ingredient => <label className={"remove-option " + (removedIngredients.includes(ingredient) ? "selected" : "")} key={ingredient}><input type="checkbox" checked={removedIngredients.includes(ingredient)} onChange={() => toggleRemoved(ingredient)}/><span>{removedIngredients.includes(ingredient) ? "Sem " + ingredient.toLocaleLowerCase('pt-BR') : ingredient}</span></label>)}</div></fieldset>}</div>}
-      <div className="optional-edit"><button className="optional-toggle" type="button" aria-expanded={showExtraOptions} onClick={() => setShowExtraOptions(value => !value)}><span><strong>Deseja acrescentar algum adicional?</strong><small>Opcional. Toque para ver as opções e os valores.</small></span><ChevronDown className={showExtraOptions ? 'rotated' : ''} size={18}/></button>{showExtraOptions && <fieldset className="detail-fieldset extras-fieldset"><legend>Adicionais disponíveis</legend><div className="extras-list">{safeFoodExtras.map(extra => <label className="extra-option" key={extra.id}><span className="extra-option-name"><input type="checkbox" checked={selectedExtras.includes(extra.id)} onChange={() => toggleExtra(extra.id)}/><span className="checkmark"><Check size={13}/></span>{extra.name}</span><strong>+ {money(extra.price)}</strong></label>)}</div></fieldset>}</div>
-      <label className="field-label item-note-label">Observação deste lanche <span>opcional</span><textarea value={itemNote} onChange={event => setItemNote(event.target.value)} maxLength={180} placeholder="Ex.: cortar ao meio" rows={2}/></label>
-      <button className="primary-button add-to-cart" onClick={addSelectedProduct}>Salvar alterações <span>{money(selectedProduct.price + safeFoodExtras.filter(extra => selectedExtras.includes(extra.id)).reduce((sum, extra) => sum + extra.price, 0))}</span><Check size={18}/></button>
+      {selectedProduct.category !== 'Bebidas' && <div className="optional-edit"><button className="optional-toggle" type="button" aria-expanded={showExtraOptions} onClick={() => setShowExtraOptions(value => !value)}><span><strong>Deseja acrescentar algum adicional?</strong><small>Opcional. Toque para ver as opções e os valores.</small></span><ChevronDown className={showExtraOptions ? 'rotated' : ''} size={18}/></button>{showExtraOptions && <fieldset className="detail-fieldset extras-fieldset"><legend>Adicionais disponíveis</legend><div className="extras-list">{safeFoodExtras.map(extra => <label className="extra-option" key={extra.id}><span className="extra-option-name"><input type="checkbox" checked={selectedExtras.includes(extra.id)} onChange={() => toggleExtra(extra.id)}/><span className="checkmark"><Check size={13}/></span>{extra.name}</span><strong>+ {money(extra.price)}</strong></label>)}</div></fieldset>}</div>}
+      {selectedProduct.category !== 'Bebidas' && <label className="field-label item-note-label">Observação do item <span>opcional</span><textarea value={itemNote} onChange={event => setItemNote(event.target.value)} maxLength={180} placeholder="Ex.: cortar ao meio" rows={2}/></label>}
+      <div className="product-modal-footer">
+        <div className="modal-quantity" aria-label="Quantidade">
+          <button type="button" onClick={() => setSelectedQuantity(value => Math.max(1, value - 1))} aria-label="Diminuir quantidade"><Minus size={16}/></button><span>{selectedQuantity}</span><button type="button" onClick={() => setSelectedQuantity(value => value + 1)} aria-label="Aumentar quantidade"><Plus size={16}/></button>
+        </div>
+        <button className="primary-button add-to-cart" onClick={addSelectedProduct}>{editingLineId ? 'Salvar alterações' : 'Adicionar'} <span>{money((selectedProduct.price + (selectedProduct.category === 'Bebidas' ? 0 : safeFoodExtras.filter(extra => selectedExtras.includes(extra.id)).reduce((sum, extra) => sum + extra.price, 0))) * selectedQuantity)}</span>{editingLineId ? <Check size={18}/> : <ShoppingBag size={18}/>}</button>
+      </div>
     </section></div>}
 
     {showAddChoice && cartNotice && <div className="add-choice" role="status" aria-live="polite"><span className="add-choice-check"><Check size={18}/></span><div className="add-choice-copy"><strong>Adicionado ao carrinho</strong><span>{cartNotice.replace(' adicionado ao carrinho.', '')}</span></div><button className="add-choice-continue" onClick={() => setShowAddChoice(false)}>Continuar comprando</button><button className="add-choice-finish" onClick={prepareCheckout}>Finalizar pedido <ArrowRight size={16}/></button><button className="add-choice-close" onClick={() => setShowAddChoice(false)} aria-label="Fechar aviso"><X size={16}/></button></div>}
