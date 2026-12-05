@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { ShoppingBag, MapPin, Clock3, Bike, Store, Plus, Minus, Trash2, X, ArrowRight, MessageCircle, Utensils, Search, Check, ChevronLeft, ChevronDown, Leaf, CreditCard, Banknote, Smartphone, SearchX } from 'lucide-react'
+import { ShoppingBag, MapPin, Clock3, Bike, Store, Plus, Minus, Trash2, X, ArrowRight, MessageCircle, Search, Check, ChevronLeft, ChevronDown, Leaf, CreditCard, Banknote, Smartphone, SearchX } from 'lucide-react'
 import { menuCategories, menuExtras, menuProducts, type MenuProduct } from './menu'
 import { getDeliveryFee } from './delivery'
 
@@ -237,7 +237,7 @@ export default function App() {
 
   return <>
     <header className={`topbar ${scrolled ? 'topbar-visible' : ''}`} aria-hidden={!scrolled}>
-      <a className="brand" href="#inicio" tabIndex={scrolled ? 0 : -1} aria-label="Flavinho's Lanches, início"><span className="brand-icon"><Utensils size={19}/></span><span>FLAVINHO'S <b>LANCHES</b></span></a>
+      <a className="brand" href="#inicio" tabIndex={scrolled ? 0 : -1} aria-label="Flavinho's Lanches, início"><span className="brand-icon" aria-hidden="true">FL</span><span>FLAVINHO'S <b>LANCHES</b></span></a>
       <a className="bar-address" href="https://maps.google.com/?q=R.+Maranh%C3%A3o,+2241,+Catanduva" target="_blank" rel="noreferrer" tabIndex={scrolled ? 0 : -1}><MapPin size={16}/><span>Catanduva, SP</span></a>
       <button className={"cart-trigger " + (cartBump ? "cart-bump" : "")} onClick={openCart} tabIndex={scrolled ? 0 : -1} aria-label={`Abrir carrinho, ${itemCount} ${itemCount === 1 ? 'item' : 'itens'}`}><ShoppingBag size={19}/><span>Carrinho</span><b>{itemCount}</b></button>
     </header>
@@ -246,13 +246,13 @@ export default function App() {
       <section className="hero" aria-labelledby="hero-title">
         <img className="hero-photo" src="/hero-flavinho.webp" alt="Fachada iluminada do Flavinho's Lanches em uma noite movimentada" fetchPriority="high" />
         <div className="hero-shade" />
-        <div className="hero-nav"><a className="hero-logo" href="#inicio"><span className="brand-icon"><Utensils size={20}/></span> FLAVINHO'S <b>LANCHES</b></a><span className="open-pill"><i/> ATENDIMENTO NOTURNO</span></div>
+        <div className="hero-nav"><a className="hero-logo" href="#inicio"><span className="brand-icon" aria-hidden="true">FL</span> FLAVINHO'S <b>LANCHES</b></a><span className="open-pill"><i/> ATENDIMENTO NOTURNO</span></div>
         <div className="hero-copy">
           <div className="eyebrow"><span/> O SABOR QUE REÚNE</div>
           <h1 id="hero-title">A fome bateu?<br/><em>Deixa com a gente.</em></h1>
           <p>Lanches caprichados, preparados na hora e prontos para fazer sua noite mais gostosa.</p>
           <div className="hero-actions"><button className="primary-button" onClick={goToMenu}>Fazer Pedido <ArrowRight size={18}/></button><a className="secondary-button" href="#como-pedir">Conheça a casa</a></div>
-          <div className="hero-notes"><span><Bike size={17}/> Delivery</span><span><Store size={17}/> Retirada no local</span></div>
+          <div className="hero-notes"><span>Delivery</span><span>Retirada no local</span></div>
         </div>
         <a className="hero-location" href="https://maps.google.com/?q=R.+Maranh%C3%A3o,+2241,+Centro,+Catanduva,+SP" target="_blank" rel="noreferrer"><MapPin size={16}/><span>R. Maranhão, 2241<br/><small>Centro · Catanduva</small></span><ArrowRight size={16}/></a>
         <div className="hero-bottom"><span>FLAVINHO'S LANCHES · CATANDUVA</span><span>NOITE BOA COMEÇA AQUI <span className="sun-mark" aria-hidden="true">✦</span></span></div>
@@ -261,7 +261,7 @@ export default function App() {
       <section className="intro" id="como-pedir">
         <div className="intro-label"><span className="spark" aria-hidden="true" /> FEITO NA HORA, FEITO PRA VOCÊ</div>
         <div className="intro-content"><h2>Uma pausa gostosa<br/>no meio da sua noite.</h2><div className="intro-side"><p>Reúna a família, chame os amigos ou aproveite seu momento. Escolha seus favoritos e peça sem complicação.</p><button className="text-link" onClick={goToMenu}>Ver o cardápio <ArrowRight size={16}/></button></div></div>
-        <div className="service-grid"><article><span className="service-icon"><Bike/></span><div><h3>Receba em casa</h3><p>Peça pelo WhatsApp e confirme a taxa para o seu endereço.</p></div></article><article><span className="service-icon"><Store/></span><div><h3>Retire no local</h3><p>Faça seu pedido e venha buscar na nossa casa, no Centro.</p></div></article><article><span className="service-icon"><Clock3/></span><div><h3>À noite, do seu jeito</h3><p>Atendemos de quarta a domingo, das 18h30 à meia-noite.</p></div></article></div>
+        <div className="service-grid"><article><span className="service-icon" aria-hidden="true">01</span><div><h3>Receba em casa</h3><p>Peça pelo WhatsApp e confirme a taxa para o seu endereço.</p></div></article><article><span className="service-icon" aria-hidden="true">02</span><div><h3>Retire no local</h3><p>Faça seu pedido e venha buscar na nossa casa, no Centro.</p></div></article><article><span className="service-icon" aria-hidden="true">03</span><div><h3>À noite, do seu jeito</h3><p>Atendemos de quarta a domingo, das 18h30 à meia-noite.</p></div></article></div>
       </section>
 
       <section className="menu-section" id="cardapio" aria-labelledby="menu-title">
@@ -274,7 +274,7 @@ export default function App() {
         </div>
         <div className="menu-result-line"><span>{filteredProducts.length} {filteredProducts.length === 1 ? 'opção' : 'opções'}</span><span>Preços em reais</span></div>
         {filteredProducts.length ? <div className="product-grid">{filteredProducts.map(product => <article className="product-card" key={product.id}>
-          <div className="product-card-top"><span className="product-category">{product.tag ?? product.category}</span><span className="product-symbol"><Utensils size={17}/></span></div>
+          <div className="product-card-top"><span className="product-category">{product.tag ?? product.category}</span></div>
           <h3>{product.name}</h3>
           {product.description ? <p>{product.description}</p> : <p className="product-description-empty">Preparado na hora. Adicione ao pedido e escolha os adicionais.</p>}
           <div className="product-card-bottom"><strong>{money(product.price)}</strong><button onClick={() => addProductToCart(product)} aria-label={"Adicionar " + product.name + " ao pedido"}>Adicionar ao pedido <Plus size={16}/></button></div>
@@ -323,7 +323,7 @@ export default function App() {
     <section className="location-section" id="onde-encontrar" aria-labelledby="location-title">
       <div className="location-heading"><div><div className="intro-label"><span className="spark" aria-hidden="true" /> VISITE A GENTE</div><h2 id="location-title">Onde nos encontrar</h2><p>Seu lanche também pode ser retirado quentinho no balcão.</p></div><a className="route-button" href="https://www.google.com/maps/dir/?api=1&destination=R.%20Maranh%C3%A3o%2C%202241%2C%20Centro%2C%20Catanduva%2C%20SP%2C%2015800-020" target="_blank" rel="noreferrer"><MapPin size={18}/> Traçar rota <ArrowRight size={17}/></a></div>
       <div className="location-grid">
-        <div className="location-details"><div className="location-address"><MapPin size={20}/><div><strong>Flavinho's Lanches</strong><p>{address}</p></div></div><div className="location-hours"><Clock3 size={20}/><div><strong>Funcionamento</strong><p>Quarta a domingo · 18h30 à meia-noite</p><small>Fechado às segundas e terças</small></div></div><div className="location-services"><span><Bike size={17}/> Delivery</span><span><Store size={17}/> Retirada no local</span></div></div>
+        <div className="location-details"><div className="location-address"><MapPin size={20}/><div><strong>Flavinho's Lanches</strong><p>{address}</p></div></div><div className="location-hours"><Clock3 size={20}/><div><strong>Funcionamento</strong><p>Quarta a domingo · 18h30 à meia-noite</p><small>Fechado às segundas e terças</small></div></div><div className="location-services"><span>Delivery</span><span>Retirada no local</span></div></div>
         <div className="map-frame"><iframe title="Mapa de localização do Flavinho's Lanches em Catanduva" src="https://maps.google.com/maps?q=R.%20Maranh%C3%A3o%2C%202241%2C%20Centro%2C%20Catanduva%2C%20SP%2C%2015800-020&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen /></div>
       </div>
     </section>
@@ -346,7 +346,7 @@ export default function App() {
     </section>
 
     <footer className="site-footer">
-      <div className="footer-main"><div className="footer-brand"><a className="brand" href="#inicio"><span className="brand-icon"><Utensils size={18}/></span><span>FLAVINHO'S <b>LANCHES</b></span></a><p>Lanches caprichados, preparados na hora em Catanduva.</p><div className="footer-social"><a href={`https://api.whatsapp.com/send?phone=${whatsapp}`} target="_blank" rel="noreferrer" aria-label="Chamar no WhatsApp"><MessageCircle size={17}/> WhatsApp</a></div></div>
+      <div className="footer-main"><div className="footer-brand"><a className="brand" href="#inicio"><span className="brand-icon" aria-hidden="true">FL</span><span>FLAVINHO'S <b>LANCHES</b></span></a><p>Lanches caprichados, preparados na hora em Catanduva.</p><div className="footer-social"><a href={`https://api.whatsapp.com/send?phone=${whatsapp}`} target="_blank" rel="noreferrer" aria-label="Chamar no WhatsApp"><MessageCircle size={17}/> WhatsApp</a></div></div>
       <div className="footer-column"><strong>Explore</strong><a href="#cardapio">Cardápio</a><a href="#como-pedir">Como pedir</a><a href="#onde-encontrar">Onde nos encontrar</a></div>
       <div className="footer-column"><strong>Atendimento</strong><span>Quarta a domingo</span><span>18h30 à meia-noite</span><span>Segunda e terça: fechado</span></div>
       <div className="footer-column"><strong>Visite a casa</strong><span>{address}</span><a href="https://www.google.com/maps/dir/?api=1&destination=R.%20Maranh%C3%A3o%2C%202241%2C%20Centro%2C%20Catanduva%2C%20SP%2C%2015800-020" target="_blank" rel="noreferrer">Traçar rota <ArrowRight size={14}/></a></div></div>
