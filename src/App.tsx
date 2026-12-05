@@ -242,7 +242,7 @@ export default function App() {
 
   return <>
     <header className={`topbar ${scrolled ? 'topbar-visible' : ''}`} aria-hidden={!scrolled}>
-      <a className="brand" href="#inicio" tabIndex={scrolled ? 0 : -1} aria-label="Flavinho's Lanches, início"><span className="brand-icon" aria-hidden="true">FL</span><span>FLAVINHO'S <b>LANCHES</b></span></a>
+      <a className="brand fixed-brand" href="#inicio" tabIndex={scrolled ? 0 : -1} aria-label="Flavinho's Lanches, início"><img src="/flavinho-logo.png" alt="Flavinho's Lanches" /></a>
       <a className="bar-address" href="https://maps.google.com/?q=R.+Maranh%C3%A3o,+2241,+Catanduva" target="_blank" rel="noreferrer" tabIndex={scrolled ? 0 : -1}><MapPin size={16}/><span>Catanduva, SP</span></a>
       <button className={"cart-trigger " + (cartBump ? "cart-bump" : "")} onClick={openCart} tabIndex={scrolled ? 0 : -1} aria-label={`Abrir carrinho, ${itemCount} ${itemCount === 1 ? 'item' : 'itens'}`}><ShoppingBag size={19}/><span>Carrinho</span><b>{itemCount}</b></button>
     </header>
