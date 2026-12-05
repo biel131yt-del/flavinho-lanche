@@ -48,6 +48,7 @@ export default function App() {
   const [removedIngredients, setRemovedIngredients] = useState<string[]>([])
   const [itemNote, setItemNote] = useState('')
   const [cartNotice, setCartNotice] = useState('')
+  const [showAddChoice, setShowAddChoice] = useState(false)
   const [cartBump, setCartBump] = useState(false)
   const [editingLineId, setEditingLineId] = useState<string | null>(null)
   const [showIngredientOptions, setShowIngredientOptions] = useState(false)
@@ -127,7 +128,6 @@ export default function App() {
 
   function notifyCart(message: string) {
     setCartNotice(message)
-    window.setTimeout(() => setCartNotice(''), 3000)
   }
 
   function addProductToCart(product: MenuProduct) {
@@ -145,7 +145,8 @@ export default function App() {
     setCartBump(true)
     window.setTimeout(() => setCartBump(false), 650)
     setWhatsappOpened(false)
-    notifyCart(product.name + ' adicionado ao carrinho.')
+    setCartNotice(product.name + ' adicionado ao carrinho.')
+    setShowAddChoice(true)
   }
 
   function editCartItem(item: CartLine) {
@@ -187,12 +188,15 @@ export default function App() {
 
   function openCart() {
     setCartNotice('')
+    setShowAddChoice(false)
     setSelectedProduct(null)
     setCartOpen(true)
     setCheckoutOpen(false)
   }
 
   function prepareCheckout() {
+    setShowAddChoice(false)
+    setCartNotice('')
     setCartOpen(true)
     setCheckoutOpen(true)
   }
@@ -281,7 +285,7 @@ export default function App() {
       <section className="order-how" aria-labelledby="order-how-title"><div className="order-how-copy"><div className="intro-label"><span className="spark">?</span> PEDIR É FÁCIL</div><h2 id="order-how-title">Do seu jeito,<br/>sem complicação.</h2></div><ol><li><span>01</span><div><b>Escolha o lanche</b><p>Veja ingredientes e adicione extras se quiser.</p></div></li><li><span>02</span><div><b>Revise o carrinho</b><p>Escolha entrega ou retirada e informe o pagamento.</p></div></li><li><span>03</span><div><b>Confirme pelo WhatsApp</b><p>A loja combina a taxa de entrega e confirma seu pedido.</p></div></li></ol></section>
     </main>
 
-    {itemCount > 0 && <button className="mobile-cart" onClick={openCart}><ShoppingBag size={19}/><span>Ver carrinho · {itemCount} {itemCount === 1 ? 'item' : 'itens'}</span><strong>{money(total)}</strong></button>}
+    {itemCount > 0 && <button className="mobile-cart" onClick={openCart} style={showAddChoice ? { display: 'none' } : undefined}><ShoppingBag size={19}/><span>Ver carrinho · {itemCount} {itemCount === 1 ? 'item' : 'itens'}</span><strong>{money(total)}</strong></button>}
 
     {selectedProduct && <div className="overlay detail-overlay" onMouseDown={event => { if (event.target === event.currentTarget) closeProductDialog() }}><section className="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-dialog-title">
       <div className="detail-head"><div><span className="eyebrow"><span/> EDITAR ITEM DO CARRINHO</span><h2 id="product-dialog-title">{selectedProduct.name}</h2></div><button className="close-button" onClick={closeProductDialog} aria-label="Fechar edição"><X/></button></div>
@@ -293,7 +297,7 @@ export default function App() {
       <button className="primary-button add-to-cart" onClick={addSelectedProduct}>Salvar alterações <span>{money(selectedProduct.price + safeFoodExtras.filter(extra => selectedExtras.includes(extra.id)).reduce((sum, extra) => sum + extra.price, 0))}</span><Check size={18}/></button>
     </section></div>}
 
-    {cartNotice && <div className="cart-toast" role="status"><Check size={18}/><span>{cartNotice}</span><button onClick={openCart}>Ver carrinho</button><button className="toast-close" onClick={() => setCartNotice('')} aria-label="Fechar aviso"><X size={16}/></button></div>}
+    {showAddChoice && cartNotice && <div className="add-choice" role="status" aria-live="polite"><span className="add-choice-check"><Check size={18}/></span><div className="add-choice-copy"><strong>Adicionado ao carrinho</strong><span>{cartNotice.replace(' adicionado ao carrinho.', '')}</span></div><button className="add-choice-continue" onClick={() => setShowAddChoice(false)}>Continuar comprando</button><button className="add-choice-finish" onClick={prepareCheckout}>Finalizar pedido <ArrowRight size={16}/></button><button className="add-choice-close" onClick={() => setShowAddChoice(false)} aria-label="Fechar aviso"><X size={16}/></button></div>}
 
     {cartOpen && <div className="overlay cart-overlay" onMouseDown={event => { if (event.target === event.currentTarget) { setCartOpen(false); setCheckoutOpen(false) } }}><aside className="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
       <div className="cart-head"><div>{checkoutOpen && <button className="back-link" onClick={() => { setCheckoutOpen(false); setWhatsappOpened(false) }}><ChevronLeft size={16}/> Voltar ao carrinho</button>}<span className="eyebrow"><span/> {checkoutOpen ? 'QUASE LÁ' : 'SEU PEDIDO'}</span><h2 id="cart-title">{checkoutOpen ? 'Finalizar compra' : 'Carrinho'} <small>({itemCount})</small></h2></div><button className="close-button" onClick={() => { setCartOpen(false); setCheckoutOpen(false) }} aria-label="Fechar carrinho"><X/></button></div>
@@ -316,7 +320,38 @@ export default function App() {
       </form>}
     </aside></div>}
 
-    <footer><a className="brand" href="#inicio"><span className="brand-icon"><Utensils size={18}/></span><span>FLAVINHO'S <b>LANCHES</b></span></a><span>Rua Maranhão, 2241 · Catanduva, SP</span><a href={`https://api.whatsapp.com/send?phone=${whatsapp}`} target="_blank" rel="noreferrer">WhatsApp (17) 99673-4368</a></footer>
+    <section className="location-section" id="onde-encontrar" aria-labelledby="location-title">
+      <div className="location-heading"><div><div className="intro-label"><span className="spark">✦</span> VISITE A GENTE</div><h2 id="location-title">Onde nos encontrar</h2><p>Seu lanche também pode ser retirado quentinho no balcão.</p></div><a className="route-button" href="https://www.google.com/maps/dir/?api=1&destination=R.%20Maranh%C3%A3o%2C%202241%2C%20Centro%2C%20Catanduva%2C%20SP%2C%2015800-020" target="_blank" rel="noreferrer"><MapPin size={18}/> Traçar rota <ArrowRight size={17}/></a></div>
+      <div className="location-grid">
+        <div className="location-details"><div className="location-address"><MapPin size={20}/><div><strong>Flavinho's Lanches</strong><p>{address}</p></div></div><div className="location-hours"><Clock3 size={20}/><div><strong>Funcionamento</strong><p>Quarta a domingo · 18h30 à meia-noite</p><small>Fechado às segundas e terças</small></div></div><div className="location-services"><span><Bike size={17}/> Delivery</span><span><Store size={17}/> Retirada no local</span></div></div>
+        <div className="map-frame"><iframe title="Mapa de localização do Flavinho's Lanches em Catanduva" src="https://maps.google.com/maps?q=R.%20Maranh%C3%A3o%2C%202241%2C%20Centro%2C%20Catanduva%2C%20SP%2C%2015800-020&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen /></div>
+      </div>
+    </section>
+
+    <section className="reviews-section" aria-labelledby="reviews-title">
+      <div className="reviews-heading"><div><div className="intro-label"><span className="spark">✦</span> QUEM JÁ PROVOU, CONTA</div><h2 id="reviews-title">Uma noite mais gostosa.</h2><p>Avaliações publicadas no Google Maps.</p></div><a className="google-rating" href="https://www.google.com/maps/place/Flavinho%27s+Lanches/@-21.148955,-48.978343,698m/data=!3m2!1e3!4b1!4m6!3m5!1s0x94bc1f045a212c03:0x23658c8f72c968aa!8m2!3d-21.148955!4d-48.978343!16s%2Fg%2F11rrw6tjdt" target="_blank" rel="noreferrer"><strong>4,8</strong><span aria-label="5 estrelas">★★★★★</span><small>123 avaliações no Google</small></a></div>
+      <div className="reviews-window" aria-label="Avaliações dos clientes no Google Maps"><div className="reviews-track">
+        <div className="reviews-group">{[
+          { name: 'Sterfany Saif', quote: 'Todas as vezes que passava pelo local a noite, eu sentia o cheiro e ficava desejando ir lá provar, até um dia que fui! E não troco por nada os lanches deles por outro.', time: '6 dias atrás' },
+          { name: 'Tamares Bento', quote: 'Excelente atendimento, tudo muito fresquinho e de boa qualidade, muito saboroso! Primeira vez que experimentamos e amamos.', time: '5 meses atrás' },
+          { name: 'Gustavo Silva', quote: 'Simplesmente top, um lanche de qualidade, saboroso, muita qualidade tudo isso num lanche só, fora o atendimento que é nota mil.', time: '2 meses atrás' },
+        ].map(review => <article className="review-card" key={review.name}><div className="review-top"><span className="google-mark">G</span><div><strong>{review.name}</strong><small>{review.time} · Google Maps</small></div><span className="review-stars" aria-label="5 estrelas">★★★★★</span></div><p>“{review.quote}”</p></article>)}</div>
+        <div className="reviews-group" aria-hidden="true">{[
+          { name: 'Sterfany Saif', quote: 'Todas as vezes que passava pelo local a noite, eu sentia o cheiro e ficava desejando ir lá provar, até um dia que fui! E não troco por nada os lanches deles por outro.', time: '6 dias atrás' },
+          { name: 'Tamares Bento', quote: 'Excelente atendimento, tudo muito fresquinho e de boa qualidade, muito saboroso! Primeira vez que experimentamos e amamos.', time: '5 meses atrás' },
+          { name: 'Gustavo Silva', quote: 'Simplesmente top, um lanche de qualidade, saboroso, muita qualidade tudo isso num lanche só, fora o atendimento que é nota mil.', time: '2 meses atrás' },
+        ].map(review => <article className="review-card" key={review.name}><div className="review-top"><span className="google-mark">G</span><div><strong>{review.name}</strong><small>{review.time} · Google Maps</small></div><span className="review-stars" aria-label="5 estrelas">★★★★★</span></div><p>“{review.quote}”</p></article>)}</div>
+      </div></div>
+      <div className="reviews-actions"><a href="https://www.google.com/maps/place/Flavinho%27s+Lanches/@-21.148955,-48.978343,698m/data=!3m2!1e3!4b1!4m6!3m5!1s0x94bc1f045a212c03:0x23658c8f72c968aa!8m2!3d-21.148955!4d-48.978343!16s%2Fg%2F11rrw6tjdt" target="_blank" rel="noreferrer">Ler todas as avaliações <ArrowRight size={16}/></a><a href="https://www.google.com/maps/place/Flavinho%27s+Lanches/@-21.148955,-48.978343,698m/data=!3m2!1e3!4b1!4m6!3m5!1s0x94bc1f045a212c03:0x23658c8f72c968aa!8m2!3d-21.148955!4d-48.978343!16s%2Fg%2F11rrw6tjdt" target="_blank" rel="noreferrer">Deixar uma avaliação <ArrowRight size={16}/></a></div>
+    </section>
+
+    <footer className="site-footer">
+      <div className="footer-main"><div className="footer-brand"><a className="brand" href="#inicio"><span className="brand-icon"><Utensils size={18}/></span><span>FLAVINHO'S <b>LANCHES</b></span></a><p>Lanches caprichados, preparados na hora em Catanduva.</p><div className="footer-social"><a href={`https://api.whatsapp.com/send?phone=${whatsapp}`} target="_blank" rel="noreferrer" aria-label="Chamar no WhatsApp"><MessageCircle size={17}/> WhatsApp</a></div></div>
+      <div className="footer-column"><strong>Explore</strong><a href="#cardapio">Cardápio</a><a href="#como-pedir">Como pedir</a><a href="#onde-encontrar">Onde nos encontrar</a></div>
+      <div className="footer-column"><strong>Atendimento</strong><span>Quarta a domingo</span><span>18h30 à meia-noite</span><span>Segunda e terça: fechado</span></div>
+      <div className="footer-column"><strong>Visite a casa</strong><span>{address}</span><a href="https://www.google.com/maps/dir/?api=1&destination=R.%20Maranh%C3%A3o%2C%202241%2C%20Centro%2C%20Catanduva%2C%20SP%2C%2015800-020" target="_blank" rel="noreferrer">Traçar rota <ArrowRight size={14}/></a></div></div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} Flavinho's Lanches · Catanduva, SP</span><span>Delivery e retirada no local · Peça pelo WhatsApp</span><a href={`https://api.whatsapp.com/send?phone=${whatsapp}`} target="_blank" rel="noreferrer">(17) 99673-4368</a></div>
+    </footer>
   </>
 }
 
